@@ -1,0 +1,2985 @@
+XSQL Log, created 12/06/2026 22:36:27 by process 75062 in namespace USER
+	Version: IRIS for UNIX (Ubuntu Server 24.04 LTS for x86-64) 2026.3 (Build 212U) Tue Oct 20 2026 10:41:13 EDT
+	   User: _SYSTEM
+
+
+++++++  Processing SQL script file: /home/josephcarias/proyecto-iris/tablas/script-tablas3.sql  +++++       12/06/2026 22:36:55
+
+12/07/2026 04:36:55.323 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #1:
+	   1. DROP DATABASE agencia_viajes
+
+12/07/2026 04:36:55.461 Statement result:
+
+
+[SQLCODE: <-340>:<No se ha definido la base de datos (espacio de nombres)">]
+[%msg: <No se ha encontrado la base de datos 'agencia_viajes'>]
+0 Rows Affected12/07/2026 04:36:55.469 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #2:
+	   1. CREATE DATABASE agencia_viajes
+
+12/07/2026 04:36:56.956 Statement result:
+0 Rows Affected12/07/2026 04:36:56.959 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #3:
+	   1. USE DATABASE agencia_viajes
+
+12/07/2026 04:36:56.975 Statement result:
+0 Rows Affected12/07/2026 04:36:56.976 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #4:
+	   1. CREATE TABLE pais (
+	   2.     id_pais      INT AUTO_INCREMENT PRIMARY KEY,
+	   3.     nombre       VARCHAR(60) NOT NULL,
+	   4.     codigo_iso   CHAR(2)     NOT NULL,
+	   5.     CONSTRAINT uq_pais_nombre UNIQUE (nombre),
+	   6.     CONSTRAINT uq_pais_iso    UNIQUE (codigo_iso)
+	   7. )
+
+12/07/2026 04:36:57.321 Statement result:
+0 Rows Affected12/07/2026 04:36:57.322 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #5:
+	   1. CREATE TABLE destino (
+	   2.     id_destino   INT AUTO_INCREMENT PRIMARY KEY,
+	   3.     nombre       VARCHAR(80)  NOT NULL,
+	   4.     id_pais      INT          NOT NULL,
+	   5.     descripcion  VARCHAR(255),
+	   6.     CONSTRAINT fk_destino_pais FOREIGN KEY (id_pais) REFERENCES pais (id_pais)
+	   7. )
+
+12/07/2026 04:36:57.470 Statement result:
+0 Rows Affected12/07/2026 04:36:57.470 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #6:
+	   1. CREATE TABLE hotel (
+	   2.     id_hotel     INT AUTO_INCREMENT PRIMARY KEY,
+	   3.     nombre       VARCHAR(80)  NOT NULL,
+	   4.     id_destino   INT          NOT NULL,
+	   5.     categoria    INT          NOT NULL DEFAULT 3,
+	   6.     precio_noche DECIMAL(10,2) NOT NULL,
+	   7.     CONSTRAINT fk_hotel_destino FOREIGN KEY (id_destino) REFERENCES destino (id_destino)
+	   8. )
+
+12/07/2026 04:36:57.617 Statement result:
+0 Rows Affected12/07/2026 04:36:57.623 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #7:
+	   1. CREATE TABLE paquete (
+	   2.     id_paquete    INT AUTO_INCREMENT PRIMARY KEY,
+	   3.     nombre        VARCHAR(100) NOT NULL,
+	   4.     id_hotel      INT          NOT NULL,
+	   5.     duracion_dias INT          NOT NULL,
+	   6.     precio_base   DECIMAL(10,2) NOT NULL,
+	   7.     estado        VARCHAR(15)  NOT NULL DEFAULT 'Activo',
+	   8.     CONSTRAINT fk_paquete_hotel FOREIGN KEY (id_hotel) REFERENCES hotel (id_hotel)
+	   9. )
+
+12/07/2026 04:36:57.775 Statement result:
+0 Rows Affected12/07/2026 04:36:57.776 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #8:
+	   1. CREATE TABLE cliente (
+	   2.     id_cliente     INT AUTO_INCREMENT PRIMARY KEY,
+	   3.     nombre         VARCHAR(60)  NOT NULL,
+	   4.     apellido       VARCHAR(60)  NOT NULL,
+	   5.     email          VARCHAR(100) NOT NULL,
+	   6.     fecha_registro DATE         NOT NULL DEFAULT CURRENT_DATE,
+	   7.     CONSTRAINT uq_cliente_email UNIQUE (email)
+	   8. )
+
+12/07/2026 04:36:57.982 Statement result:
+0 Rows Affected12/07/2026 04:36:57.986 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #9:
+	   1. CREATE TABLE telefono (
+	   2.     id_telefono INT AUTO_INCREMENT PRIMARY KEY,
+	   3.     id_cliente  INT         NOT NULL,
+	   4.     numero      VARCHAR(20) NOT NULL,
+	   5.     tipo        VARCHAR(15) NOT NULL DEFAULT 'Movil',
+	   6.     CONSTRAINT fk_telefono_cliente FOREIGN KEY (id_cliente) REFERENCES cliente (id_cliente)
+	   7. )
+
+12/07/2026 04:36:58.218 Statement result:
+0 Rows Affected12/07/2026 04:36:58.218 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #10:
+	   1. CREATE TABLE empleado (
+	   2.     id_empleado INT AUTO_INCREMENT PRIMARY KEY,
+	   3.     nombre      VARCHAR(60)  NOT NULL,
+	   4.     apellido    VARCHAR(60)  NOT NULL,
+	   5.     cargo       VARCHAR(50)  NOT NULL,
+	   6.     email       VARCHAR(100) NOT NULL,
+	   7.     CONSTRAINT uq_empleado_email UNIQUE (email)
+	   8. )
+
+12/07/2026 04:36:58.364 Statement result:
+0 Rows Affected12/07/2026 04:36:58.372 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #11:
+	   1. CREATE TABLE metodo_pago (
+	   2.     id_metodo_pago INT AUTO_INCREMENT PRIMARY KEY,
+	   3.     nombre         VARCHAR(40) NOT NULL,
+	   4.     CONSTRAINT uq_metodo_pago_nombre UNIQUE (nombre)
+	   5. )
+
+12/07/2026 04:36:58.510 Statement result:
+0 Rows Affected12/07/2026 04:36:58.510 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #12:
+	   1. CREATE TABLE reserva (
+	   2.     id_reserva    INT AUTO_INCREMENT PRIMARY KEY,
+	   3.     id_cliente    INT         NOT NULL,
+	   4.     id_empleado   INT         NOT NULL,
+	   5.     fecha_reserva DATE        NOT NULL DEFAULT CURRENT_DATE,
+	   6.     fecha_viaje   DATE        NOT NULL,
+	   7.     estado        VARCHAR(15) NOT NULL DEFAULT 'Pendiente',
+	   8.     CONSTRAINT fk_reserva_cliente  FOREIGN KEY (id_cliente)  REFERENCES cliente (id_cliente),
+	   9.     CONSTRAINT fk_reserva_empleado FOREIGN KEY (id_empleado) REFERENCES empleado (id_empleado)
+	  10. )
+
+12/07/2026 04:36:58.674 Statement result:
+0 Rows Affected12/07/2026 04:36:58.682 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #13:
+	   1. CREATE TABLE detalle_reserva (
+	   2.     id_reserva      INT NOT NULL,
+	   3.     id_paquete      INT NOT NULL,
+	   4.     cantidad        INT NOT NULL DEFAULT 1,
+	   5.     precio_unitario DECIMAL(10,2) NOT NULL,
+	   6.     CONSTRAINT pk_detalle_reserva PRIMARY KEY (id_reserva, id_paquete),
+	   7.     CONSTRAINT fk_detalle_reserva FOREIGN KEY (id_reserva) REFERENCES reserva (id_reserva),
+	   8.     CONSTRAINT fk_detalle_paquete FOREIGN KEY (id_paquete) REFERENCES paquete (id_paquete)
+	   9. )
+
+12/07/2026 04:36:58.838 Statement result:
+0 Rows Affected12/07/2026 04:36:58.839 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #14:
+	   1. CREATE TABLE pago (
+	   2.     id_pago        INT AUTO_INCREMENT PRIMARY KEY,
+	   3.     id_reserva     INT NOT NULL,
+	   4.     id_metodo_pago INT NOT NULL,
+	   5.     monto          DECIMAL(10,2) NOT NULL,
+	   6.     fecha_pago     DATE NOT NULL DEFAULT CURRENT_DATE,
+	   7.     CONSTRAINT fk_pago_reserva FOREIGN KEY (id_reserva)     REFERENCES reserva (id_reserva),
+	   8.     CONSTRAINT fk_pago_metodo  FOREIGN KEY (id_metodo_pago) REFERENCES metodo_pago (id_metodo_pago)
+	   9. )
+
+12/07/2026 04:36:58.990 Statement result:
+0 Rows Affected12/07/2026 04:36:58.990 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #15:
+	   1. CREATE INDEX idx_destino_pais       ON destino (id_pais)
+
+12/07/2026 04:36:59.360 Statement result:
+0 Rows Affected12/07/2026 04:36:59.360 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #16:
+	   1. CREATE INDEX idx_hotel_destino      ON hotel (id_destino)
+
+12/07/2026 04:36:59.533 Statement result:
+0 Rows Affected12/07/2026 04:36:59.534 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #17:
+	   1. CREATE INDEX idx_paquete_hotel      ON paquete (id_hotel)
+
+12/07/2026 04:36:59.825 Statement result:
+0 Rows Affected12/07/2026 04:36:59.825 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #18:
+	   1. CREATE INDEX idx_telefono_cliente   ON telefono (id_cliente)
+
+12/07/2026 04:37:00.029 Statement result:
+0 Rows Affected12/07/2026 04:37:00.032 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #19:
+	   1. CREATE INDEX idx_reserva_cliente    ON reserva (id_cliente)
+
+12/07/2026 04:37:00.231 Statement result:
+0 Rows Affected12/07/2026 04:37:00.235 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #20:
+	   1. CREATE INDEX idx_reserva_empleado   ON reserva (id_empleado)
+
+12/07/2026 04:37:00.499 Statement result:
+0 Rows Affected12/07/2026 04:37:00.500 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #21:
+	   1. CREATE INDEX idx_reserva_fechaviaje ON reserva (fecha_viaje)
+
+12/07/2026 04:37:00.801 Statement result:
+0 Rows Affected12/07/2026 04:37:00.801 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #22:
+	   1. CREATE INDEX idx_detalle_paquete    ON detalle_reserva (id_paquete)
+
+12/07/2026 04:37:00.999 Statement result:
+0 Rows Affected12/07/2026 04:37:01.002 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #23:
+	   1. CREATE INDEX idx_pago_reserva       ON pago (id_reserva)
+
+12/07/2026 04:37:01.273 Statement result:
+0 Rows Affected12/07/2026 04:37:01.273 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #24:
+	   1. CREATE INDEX idx_pago_metodo        ON pago (id_metodo_pago)
+
+12/07/2026 04:37:01.555 Statement result:
+0 Rows Affected12/07/2026 04:37:01.557 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #25:
+	   1. CREATE INDEX idx_cliente_apellido   ON cliente (apellido, nombre)
+
+12/07/2026 04:37:01.840 Statement result:
+0 Rows Affected12/07/2026 04:37:01.844 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #26:
+	   1. INSERT INTO pais (nombre,codigo_iso) VALUES ('Honduras','HN')
+
+12/07/2026 04:37:01.935 Statement result:
+1 Row Affected12/07/2026 04:37:01.936 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #27:
+	   1. INSERT INTO pais (nombre,codigo_iso) VALUES ('Guatemala','GT')
+
+12/07/2026 04:37:01.939 Statement result:
+1 Row Affected12/07/2026 04:37:01.941 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #28:
+	   1. INSERT INTO pais (nombre,codigo_iso) VALUES ('El Salvador','SV')
+
+12/07/2026 04:37:01.945 Statement result:
+1 Row Affected12/07/2026 04:37:01.946 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #29:
+	   1. INSERT INTO pais (nombre,codigo_iso) VALUES ('Costa Rica','CR')
+
+12/07/2026 04:37:01.949 Statement result:
+1 Row Affected12/07/2026 04:37:01.950 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #30:
+	   1. INSERT INTO pais (nombre,codigo_iso) VALUES ('Panama','PA')
+
+12/07/2026 04:37:01.954 Statement result:
+1 Row Affected12/07/2026 04:37:01.955 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #31:
+	   1. INSERT INTO pais (nombre,codigo_iso) VALUES ('Mexico','MX')
+
+12/07/2026 04:37:01.961 Statement result:
+1 Row Affected12/07/2026 04:37:01.963 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #32:
+	   1. INSERT INTO pais (nombre,codigo_iso) VALUES ('Nicaragua','NI')
+
+12/07/2026 04:37:01.969 Statement result:
+1 Row Affected12/07/2026 04:37:01.971 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #33:
+	   1. INSERT INTO pais (nombre,codigo_iso) VALUES ('Belice','BZ')
+
+12/07/2026 04:37:01.976 Statement result:
+1 Row Affected12/07/2026 04:37:01.977 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #34:
+	   1. INSERT INTO destino (nombre,id_pais,descripcion) VALUES ('Roatan',1,'Isla caribena con arrecife de coral y playas de arena blanca')
+
+12/07/2026 04:37:02.022 Statement result:
+1 Row Affected12/07/2026 04:37:02.024 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #35:
+	   1. INSERT INTO destino (nombre,id_pais,descripcion) VALUES ('Copan Ruinas',1,'Sitio arqueologico maya declarado Patrimonio de la Humanidad')
+
+12/07/2026 04:37:02.029 Statement result:
+1 Row Affected12/07/2026 04:37:02.030 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #36:
+	   1. INSERT INTO destino (nombre,id_pais,descripcion) VALUES ('La Ceiba',1,'Puerta de entrada a Pico Bonito y a las Islas de la Bahia')
+
+12/07/2026 04:37:02.032 Statement result:
+1 Row Affected12/07/2026 04:37:02.033 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #37:
+	   1. INSERT INTO destino (nombre,id_pais,descripcion) VALUES ('Tela',1,'Playas del Caribe y jardin botanico Lancetilla')
+
+12/07/2026 04:37:02.039 Statement result:
+1 Row Affected12/07/2026 04:37:02.040 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #38:
+	   1. INSERT INTO destino (nombre,id_pais,descripcion) VALUES ('Utila',1,'Isla famosa por el buceo y el avistamiento de tiburon ballena')
+
+12/07/2026 04:37:02.043 Statement result:
+1 Row Affected12/07/2026 04:37:02.044 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #39:
+	   1. INSERT INTO destino (nombre,id_pais,descripcion) VALUES ('Antigua Guatemala',2,'Ciudad colonial rodeada de volcanes')
+
+12/07/2026 04:37:02.052 Statement result:
+1 Row Affected12/07/2026 04:37:02.053 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #40:
+	   1. INSERT INTO destino (nombre,id_pais,descripcion) VALUES ('Flores y Tikal',2,'Isla en el lago Peten Itza y acceso a las ruinas de Tikal')
+
+12/07/2026 04:37:02.057 Statement result:
+1 Row Affected12/07/2026 04:37:02.058 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #41:
+	   1. INSERT INTO destino (nombre,id_pais,descripcion) VALUES ('El Tunco',3,'Playa de surf en la costa del Pacifico salvadoreno')
+
+12/07/2026 04:37:02.063 Statement result:
+1 Row Affected12/07/2026 04:37:02.064 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #42:
+	   1. INSERT INTO destino (nombre,id_pais,descripcion) VALUES ('La Fortuna',4,'Volcan Arenal, aguas termales y cataratas')
+
+12/07/2026 04:37:02.068 Statement result:
+1 Row Affected12/07/2026 04:37:02.070 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #43:
+	   1. INSERT INTO destino (nombre,id_pais,descripcion) VALUES ('Manuel Antonio',4,'Parque nacional con playas y vida silvestre')
+
+12/07/2026 04:37:02.073 Statement result:
+1 Row Affected12/07/2026 04:37:02.074 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #44:
+	   1. INSERT INTO destino (nombre,id_pais,descripcion) VALUES ('Ciudad de Panama',5,'Canal de Panama y casco antiguo')
+
+12/07/2026 04:37:02.095 Statement result:
+1 Row Affected12/07/2026 04:37:02.097 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #45:
+	   1. INSERT INTO destino (nombre,id_pais,descripcion) VALUES ('Bocas del Toro',5,'Archipielago caribeno con playas y snorkel')
+
+12/07/2026 04:37:02.103 Statement result:
+1 Row Affected12/07/2026 04:37:02.103 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #46:
+	   1. INSERT INTO destino (nombre,id_pais,descripcion) VALUES ('Cancun',6,'Zona hotelera con playas y cenotes cercanos')
+
+12/07/2026 04:37:02.106 Statement result:
+1 Row Affected12/07/2026 04:37:02.107 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #47:
+	   1. INSERT INTO destino (nombre,id_pais,descripcion) VALUES ('Granada',7,'Ciudad colonial a orillas del lago Cocibolca')
+
+12/07/2026 04:37:02.113 Statement result:
+1 Row Affected12/07/2026 04:37:02.114 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #48:
+	   1. INSERT INTO destino (nombre,id_pais,descripcion) VALUES ('San Pedro',8,'Isla Ambergris Caye con la segunda barrera de coral mas grande del mundo')
+
+12/07/2026 04:37:02.116 Statement result:
+1 Row Affected12/07/2026 04:37:02.118 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #49:
+	   1. INSERT INTO hotel (nombre,id_destino,categoria,precio_noche) VALUES ('Hotel Bahia Azul',1,4,95.0)
+
+12/07/2026 04:37:02.155 Statement result:
+1 Row Affected12/07/2026 04:37:02.157 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #50:
+	   1. INSERT INTO hotel (nombre,id_destino,categoria,precio_noche) VALUES ('Hotel Casa Maya',2,3,60.0)
+
+12/07/2026 04:37:02.164 Statement result:
+1 Row Affected12/07/2026 04:37:02.165 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #51:
+	   1. INSERT INTO hotel (nombre,id_destino,categoria,precio_noche) VALUES ('Hotel Pico Verde',3,3,55.0)
+
+12/07/2026 04:37:02.173 Statement result:
+1 Row Affected12/07/2026 04:37:02.174 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #52:
+	   1. INSERT INTO hotel (nombre,id_destino,categoria,precio_noche) VALUES ('Hotel Costa Tela',4,4,85.0)
+
+12/07/2026 04:37:02.179 Statement result:
+1 Row Affected12/07/2026 04:37:02.181 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #53:
+	   1. INSERT INTO hotel (nombre,id_destino,categoria,precio_noche) VALUES ('Hostal Isla Coral',5,2,40.0)
+
+12/07/2026 04:37:02.187 Statement result:
+1 Row Affected12/07/2026 04:37:02.188 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #54:
+	   1. INSERT INTO hotel (nombre,id_destino,categoria,precio_noche) VALUES ('Hotel Santa Catalina',6,4,110.0)
+
+12/07/2026 04:37:02.195 Statement result:
+1 Row Affected12/07/2026 04:37:02.196 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #55:
+	   1. INSERT INTO hotel (nombre,id_destino,categoria,precio_noche) VALUES ('Hotel Lago Peten',7,3,70.0)
+
+12/07/2026 04:37:02.200 Statement result:
+1 Row Affected12/07/2026 04:37:02.202 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #56:
+	   1. INSERT INTO hotel (nombre,id_destino,categoria,precio_noche) VALUES ('Hotel Olas del Tunco',8,3,65.0)
+
+12/07/2026 04:37:02.208 Statement result:
+1 Row Affected12/07/2026 04:37:02.209 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #57:
+	   1. INSERT INTO hotel (nombre,id_destino,categoria,precio_noche) VALUES ('Hotel Volcan Arenal',9,5,180.0)
+
+12/07/2026 04:37:02.214 Statement result:
+1 Row Affected12/07/2026 04:37:02.215 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #58:
+	   1. INSERT INTO hotel (nombre,id_destino,categoria,precio_noche) VALUES ('Hotel Selva y Mar',10,4,130.0)
+
+12/07/2026 04:37:02.217 Statement result:
+1 Row Affected12/07/2026 04:37:02.218 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #59:
+	   1. INSERT INTO hotel (nombre,id_destino,categoria,precio_noche) VALUES ('Hotel Canal Plaza',11,5,150.0)
+
+12/07/2026 04:37:02.221 Statement result:
+1 Row Affected12/07/2026 04:37:02.224 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #60:
+	   1. INSERT INTO hotel (nombre,id_destino,categoria,precio_noche) VALUES ('Hotel Cayo Palma',12,3,90.0)
+
+12/07/2026 04:37:02.228 Statement result:
+1 Row Affected12/07/2026 04:37:02.228 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #61:
+	   1. INSERT INTO hotel (nombre,id_destino,categoria,precio_noche) VALUES ('Hotel Playa Caribe',13,5,200.0)
+
+12/07/2026 04:37:02.232 Statement result:
+1 Row Affected12/07/2026 04:37:02.234 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #62:
+	   1. INSERT INTO hotel (nombre,id_destino,categoria,precio_noche) VALUES ('Hotel Casa Colonial',14,4,100.0)
+
+12/07/2026 04:37:02.237 Statement result:
+1 Row Affected12/07/2026 04:37:02.238 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #63:
+	   1. INSERT INTO hotel (nombre,id_destino,categoria,precio_noche) VALUES ('Hotel Barrera del Coral',15,4,140.0)
+
+12/07/2026 04:37:02.242 Statement result:
+1 Row Affected12/07/2026 04:37:02.244 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #64:
+	   1. INSERT INTO paquete (nombre,id_hotel,duracion_dias,precio_base,estado) VALUES ('Roatan Todo Incluido',1,5,650.0,'Activo')
+
+12/07/2026 04:37:02.283 Statement result:
+1 Row Affected12/07/2026 04:37:02.284 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #65:
+	   1. INSERT INTO paquete (nombre,id_hotel,duracion_dias,precio_base,estado) VALUES ('Ruta Maya Copan',2,3,320.0,'Activo')
+
+12/07/2026 04:37:02.291 Statement result:
+1 Row Affected12/07/2026 04:37:02.291 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #66:
+	   1. INSERT INTO paquete (nombre,id_hotel,duracion_dias,precio_base,estado) VALUES ('Aventura Pico Bonito',3,4,380.0,'Activo')
+
+12/07/2026 04:37:02.296 Statement result:
+1 Row Affected12/07/2026 04:37:02.297 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #67:
+	   1. INSERT INTO paquete (nombre,id_hotel,duracion_dias,precio_base,estado) VALUES ('Escapada a Tela',4,3,290.0,'Activo')
+
+12/07/2026 04:37:02.301 Statement result:
+1 Row Affected12/07/2026 04:37:02.302 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #68:
+	   1. INSERT INTO paquete (nombre,id_hotel,duracion_dias,precio_base,estado) VALUES ('Buceo en Utila',5,4,420.0,'Activo')
+
+12/07/2026 04:37:02.305 Statement result:
+1 Row Affected12/07/2026 04:37:02.307 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #69:
+	   1. INSERT INTO paquete (nombre,id_hotel,duracion_dias,precio_base,estado) VALUES ('Antigua Colonial',6,4,540.0,'Activo')
+
+12/07/2026 04:37:02.312 Statement result:
+1 Row Affected12/07/2026 04:37:02.312 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #70:
+	   1. INSERT INTO paquete (nombre,id_hotel,duracion_dias,precio_base,estado) VALUES ('Tikal Misterioso',7,5,610.0,'Activo')
+
+12/07/2026 04:37:02.318 Statement result:
+1 Row Affected12/07/2026 04:37:02.319 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #71:
+	   1. INSERT INTO paquete (nombre,id_hotel,duracion_dias,precio_base,estado) VALUES ('Surf en El Tunco',8,3,260.0,'Activo')
+
+12/07/2026 04:37:02.323 Statement result:
+1 Row Affected12/07/2026 04:37:02.328 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #72:
+	   1. INSERT INTO paquete (nombre,id_hotel,duracion_dias,precio_base,estado) VALUES ('Arenal Aventura',9,5,980.0,'Activo')
+
+12/07/2026 04:37:02.332 Statement result:
+1 Row Affected12/07/2026 04:37:02.333 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #73:
+	   1. INSERT INTO paquete (nombre,id_hotel,duracion_dias,precio_base,estado) VALUES ('Manuel Antonio Natural',10,6,1100.0,'Activo')
+
+12/07/2026 04:37:02.339 Statement result:
+1 Row Affected12/07/2026 04:37:02.340 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #74:
+	   1. INSERT INTO paquete (nombre,id_hotel,duracion_dias,precio_base,estado) VALUES ('Canal y Ciudad de Panama',11,4,870.0,'Activo')
+
+12/07/2026 04:37:02.345 Statement result:
+1 Row Affected12/07/2026 04:37:02.347 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #75:
+	   1. INSERT INTO paquete (nombre,id_hotel,duracion_dias,precio_base,estado) VALUES ('Bocas del Toro Snorkel',12,5,720.0,'Activo')
+
+12/07/2026 04:37:02.351 Statement result:
+1 Row Affected12/07/2026 04:37:02.352 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #76:
+	   1. INSERT INTO paquete (nombre,id_hotel,duracion_dias,precio_base,estado) VALUES ('Cancun Premium',13,6,1450.0,'Activo')
+
+12/07/2026 04:37:02.356 Statement result:
+1 Row Affected12/07/2026 04:37:02.356 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #77:
+	   1. INSERT INTO paquete (nombre,id_hotel,duracion_dias,precio_base,estado) VALUES ('Granada Cultural',14,4,480.0,'Activo')
+
+12/07/2026 04:37:02.361 Statement result:
+1 Row Affected12/07/2026 04:37:02.362 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #78:
+	   1. INSERT INTO paquete (nombre,id_hotel,duracion_dias,precio_base,estado) VALUES ('Belice Barrera de Coral',15,5,990.0,'Inactivo')
+
+12/07/2026 04:37:02.365 Statement result:
+1 Row Affected12/07/2026 04:37:02.366 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #79:
+	   1. INSERT INTO cliente (nombre,apellido,email,fecha_registro) VALUES ('Carlos','Mejia','carlos.mejia@correo.hn','2026-01-10')
+
+12/07/2026 04:37:02.394 Statement result:
+1 Row Affected12/07/2026 04:37:02.397 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #80:
+	   1. INSERT INTO cliente (nombre,apellido,email,fecha_registro) VALUES ('Maria','Lopez','maria.lopez@correo.hn','2026-02-03')
+
+12/07/2026 04:37:02.405 Statement result:
+1 Row Affected12/07/2026 04:37:02.406 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #81:
+	   1. INSERT INTO cliente (nombre,apellido,email,fecha_registro) VALUES ('Jose','Martinez','jose.martinez@correo.hn','2026-02-20')
+
+12/07/2026 04:37:02.414 Statement result:
+1 Row Affected12/07/2026 04:37:02.415 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #82:
+	   1. INSERT INTO cliente (nombre,apellido,email,fecha_registro) VALUES ('Ana','Garcia','ana.garcia@correo.hn','2026-03-15')
+
+12/07/2026 04:37:02.421 Statement result:
+1 Row Affected12/07/2026 04:37:02.422 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #83:
+	   1. INSERT INTO cliente (nombre,apellido,email,fecha_registro) VALUES ('Luis','Rodriguez','luis.rodriguez@correo.hn','2026-04-02')
+
+12/07/2026 04:37:02.428 Statement result:
+1 Row Affected12/07/2026 04:37:02.429 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #84:
+	   1. INSERT INTO cliente (nombre,apellido,email,fecha_registro) VALUES ('Sofia','Perez','sofia.perez@correo.hn','2026-04-28')
+
+12/07/2026 04:37:02.437 Statement result:
+1 Row Affected12/07/2026 04:37:02.437 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #85:
+	   1. INSERT INTO cliente (nombre,apellido,email,fecha_registro) VALUES ('Pedro','Flores','pedro.flores@correo.hn','2026-05-19')
+
+12/07/2026 04:37:02.442 Statement result:
+1 Row Affected12/07/2026 04:37:02.444 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #86:
+	   1. INSERT INTO cliente (nombre,apellido,email,fecha_registro) VALUES ('Laura','Sanchez','laura.sanchez@correo.hn','2026-06-07')
+
+12/07/2026 04:37:02.450 Statement result:
+1 Row Affected12/07/2026 04:37:02.451 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #87:
+	   1. INSERT INTO cliente (nombre,apellido,email,fecha_registro) VALUES ('Miguel','Torres','miguel.torres@correo.hn','2026-07-01')
+
+12/07/2026 04:37:02.455 Statement result:
+1 Row Affected12/07/2026 04:37:02.456 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #88:
+	   1. INSERT INTO cliente (nombre,apellido,email,fecha_registro) VALUES ('Claudia','Reyes','claudia.reyes@correo.hn','2026-07-22')
+
+12/07/2026 04:37:02.463 Statement result:
+1 Row Affected12/07/2026 04:37:02.466 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #89:
+	   1. INSERT INTO cliente (nombre,apellido,email,fecha_registro) VALUES ('Diego','Ramos','diego.ramos@correo.hn','2026-08-12')
+
+12/07/2026 04:37:02.471 Statement result:
+1 Row Affected12/07/2026 04:37:02.471 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #90:
+	   1. INSERT INTO cliente (nombre,apellido,email,fecha_registro) VALUES ('Valeria','Pineda','valeria.pineda@correo.hn','2026-09-05')
+
+12/07/2026 04:37:02.478 Statement result:
+1 Row Affected12/07/2026 04:37:02.479 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #91:
+	   1. INSERT INTO cliente (nombre,apellido,email,fecha_registro) VALUES ('Fernando','Cruz','fernando.cruz@correo.hn','2026-09-30')
+
+12/07/2026 04:37:02.483 Statement result:
+1 Row Affected12/07/2026 04:37:02.486 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #92:
+	   1. INSERT INTO cliente (nombre,apellido,email,fecha_registro) VALUES ('Gabriela','Mendoza','gabriela.mendoza@correo.hn','2026-10-18')
+
+12/07/2026 04:37:02.491 Statement result:
+1 Row Affected12/07/2026 04:37:02.492 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #93:
+	   1. INSERT INTO cliente (nombre,apellido,email,fecha_registro) VALUES ('Oscar','Aguilar','oscar.aguilar@correo.hn','2026-11-09')
+
+12/07/2026 04:37:02.499 Statement result:
+1 Row Affected12/07/2026 04:37:02.501 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #94:
+	   1. INSERT INTO telefono (id_cliente,numero,tipo) VALUES (1,'9907-1131','Movil')
+
+12/07/2026 04:37:02.554 Statement result:
+1 Row Affected12/07/2026 04:37:02.555 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #95:
+	   1. INSERT INTO telefono (id_cliente,numero,tipo) VALUES (2,'9914-1262','Movil')
+
+12/07/2026 04:37:02.564 Statement result:
+1 Row Affected12/07/2026 04:37:02.565 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #96:
+	   1. INSERT INTO telefono (id_cliente,numero,tipo) VALUES (3,'9921-1393','Movil')
+
+12/07/2026 04:37:02.569 Statement result:
+1 Row Affected12/07/2026 04:37:02.571 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #97:
+	   1. INSERT INTO telefono (id_cliente,numero,tipo) VALUES (4,'9928-1524','Movil')
+
+12/07/2026 04:37:02.579 Statement result:
+1 Row Affected12/07/2026 04:37:02.580 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #98:
+	   1. INSERT INTO telefono (id_cliente,numero,tipo) VALUES (5,'9935-1655','Movil')
+
+12/07/2026 04:37:02.585 Statement result:
+1 Row Affected12/07/2026 04:37:02.587 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #99:
+	   1. INSERT INTO telefono (id_cliente,numero,tipo) VALUES (6,'9942-1786','Movil')
+
+12/07/2026 04:37:02.593 Statement result:
+1 Row Affected12/07/2026 04:37:02.594 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #100:
+	   1. INSERT INTO telefono (id_cliente,numero,tipo) VALUES (7,'9949-1917','Movil')
+
+12/07/2026 04:37:02.599 Statement result:
+1 Row Affected12/07/2026 04:37:02.601 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #101:
+	   1. INSERT INTO telefono (id_cliente,numero,tipo) VALUES (8,'9956-2048','Movil')
+
+12/07/2026 04:37:02.606 Statement result:
+1 Row Affected12/07/2026 04:37:02.609 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #102:
+	   1. INSERT INTO telefono (id_cliente,numero,tipo) VALUES (9,'9963-2179','Movil')
+
+12/07/2026 04:37:02.614 Statement result:
+1 Row Affected12/07/2026 04:37:02.614 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #103:
+	   1. INSERT INTO telefono (id_cliente,numero,tipo) VALUES (10,'9970-2310','Movil')
+
+12/07/2026 04:37:02.617 Statement result:
+1 Row Affected12/07/2026 04:37:02.619 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #104:
+	   1. INSERT INTO telefono (id_cliente,numero,tipo) VALUES (11,'9977-2441','Movil')
+
+12/07/2026 04:37:02.622 Statement result:
+1 Row Affected12/07/2026 04:37:02.623 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #105:
+	   1. INSERT INTO telefono (id_cliente,numero,tipo) VALUES (12,'9984-2572','Movil')
+
+12/07/2026 04:37:02.628 Statement result:
+1 Row Affected12/07/2026 04:37:02.628 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #106:
+	   1. INSERT INTO telefono (id_cliente,numero,tipo) VALUES (13,'9991-2703','Movil')
+
+12/07/2026 04:37:02.632 Statement result:
+1 Row Affected12/07/2026 04:37:02.632 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #107:
+	   1. INSERT INTO telefono (id_cliente,numero,tipo) VALUES (14,'9998-2834','Movil')
+
+12/07/2026 04:37:02.635 Statement result:
+1 Row Affected12/07/2026 04:37:02.636 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #108:
+	   1. INSERT INTO telefono (id_cliente,numero,tipo) VALUES (15,'91005-2965','Movil')
+
+12/07/2026 04:37:02.643 Statement result:
+1 Row Affected12/07/2026 04:37:02.644 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #109:
+	   1. INSERT INTO telefono (id_cliente,numero,tipo) VALUES (1,'2201-3077','Casa')
+
+12/07/2026 04:37:02.650 Statement result:
+1 Row Affected12/07/2026 04:37:02.650 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #110:
+	   1. INSERT INTO telefono (id_cliente,numero,tipo) VALUES (4,'2204-3308','Casa')
+
+12/07/2026 04:37:02.655 Statement result:
+1 Row Affected12/07/2026 04:37:02.656 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #111:
+	   1. INSERT INTO telefono (id_cliente,numero,tipo) VALUES (7,'2207-3539','Casa')
+
+12/07/2026 04:37:02.661 Statement result:
+1 Row Affected12/07/2026 04:37:02.664 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #112:
+	   1. INSERT INTO telefono (id_cliente,numero,tipo) VALUES (10,'2210-3770','Casa')
+
+12/07/2026 04:37:02.668 Statement result:
+1 Row Affected12/07/2026 04:37:02.668 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #113:
+	   1. INSERT INTO telefono (id_cliente,numero,tipo) VALUES (13,'2213-4001','Casa')
+
+12/07/2026 04:37:02.671 Statement result:
+1 Row Affected12/07/2026 04:37:02.672 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #114:
+	   1. INSERT INTO empleado (nombre,apellido,cargo,email) VALUES ('Andrea','Castillo','Agente de ventas','andrea.castillo@agencia.hn')
+
+12/07/2026 04:37:02.698 Statement result:
+1 Row Affected12/07/2026 04:37:02.698 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #115:
+	   1. INSERT INTO empleado (nombre,apellido,cargo,email) VALUES ('Roberto','Zelaya','Agente de ventas','roberto.zelaya@agencia.hn')
+
+12/07/2026 04:37:02.704 Statement result:
+1 Row Affected12/07/2026 04:37:02.705 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #116:
+	   1. INSERT INTO empleado (nombre,apellido,cargo,email) VALUES ('Karla','Moncada','Gerente','karla.moncada@agencia.hn')
+
+12/07/2026 04:37:02.711 Statement result:
+1 Row Affected12/07/2026 04:37:02.712 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #117:
+	   1. INSERT INTO empleado (nombre,apellido,cargo,email) VALUES ('Daniel','Funes','Agente de ventas','daniel.funes@agencia.hn')
+
+12/07/2026 04:37:02.720 Statement result:
+1 Row Affected12/07/2026 04:37:02.721 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #118:
+	   1. INSERT INTO empleado (nombre,apellido,cargo,email) VALUES ('Lucia','Banegas','Contadora','lucia.banegas@agencia.hn')
+
+12/07/2026 04:37:02.727 Statement result:
+1 Row Affected12/07/2026 04:37:02.729 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #119:
+	   1. INSERT INTO metodo_pago (nombre) VALUES ('Efectivo')
+
+12/07/2026 04:37:02.748 Statement result:
+1 Row Affected12/07/2026 04:37:02.748 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #120:
+	   1. INSERT INTO metodo_pago (nombre) VALUES ('Tarjeta de credito')
+
+12/07/2026 04:37:02.752 Statement result:
+1 Row Affected12/07/2026 04:37:02.754 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #121:
+	   1. INSERT INTO metodo_pago (nombre) VALUES ('Tarjeta de debito')
+
+12/07/2026 04:37:02.759 Statement result:
+1 Row Affected12/07/2026 04:37:02.761 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #122:
+	   1. INSERT INTO metodo_pago (nombre) VALUES ('Transferencia bancaria')
+
+12/07/2026 04:37:02.764 Statement result:
+1 Row Affected12/07/2026 04:37:02.765 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #123:
+	   1. INSERT INTO metodo_pago (nombre) VALUES ('Deposito bancario')
+
+12/07/2026 04:37:02.771 Statement result:
+1 Row Affected12/07/2026 04:37:02.772 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #124:
+	   1. INSERT INTO reserva (id_cliente,id_empleado,fecha_reserva,fecha_viaje,estado) VALUES (1,1,'2026-10-01','2027-01-15','Pagada')
+
+12/07/2026 04:37:02.828 Statement result:
+1 Row Affected12/07/2026 04:37:02.829 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #125:
+	   1. INSERT INTO reserva (id_cliente,id_empleado,fecha_reserva,fecha_viaje,estado) VALUES (2,2,'2026-10-05','2027-01-20','Pagada')
+
+12/07/2026 04:37:02.834 Statement result:
+1 Row Affected12/07/2026 04:37:02.838 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #126:
+	   1. INSERT INTO reserva (id_cliente,id_empleado,fecha_reserva,fecha_viaje,estado) VALUES (3,1,'2026-10-10','2027-02-05','Pendiente')
+
+12/07/2026 04:37:02.842 Statement result:
+1 Row Affected12/07/2026 04:37:02.845 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #127:
+	   1. INSERT INTO reserva (id_cliente,id_empleado,fecha_reserva,fecha_viaje,estado) VALUES (4,4,'2026-10-12','2027-02-14','Pagada')
+
+12/07/2026 04:37:02.849 Statement result:
+1 Row Affected12/07/2026 04:37:02.850 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #128:
+	   1. INSERT INTO reserva (id_cliente,id_empleado,fecha_reserva,fecha_viaje,estado) VALUES (5,2,'2026-10-15','2027-03-01','Cancelada')
+
+12/07/2026 04:37:02.858 Statement result:
+1 Row Affected12/07/2026 04:37:02.859 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #129:
+	   1. INSERT INTO reserva (id_cliente,id_empleado,fecha_reserva,fecha_viaje,estado) VALUES (6,1,'2026-10-20','2027-03-10','Pagada')
+
+12/07/2026 04:37:02.864 Statement result:
+1 Row Affected12/07/2026 04:37:02.866 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #130:
+	   1. INSERT INTO reserva (id_cliente,id_empleado,fecha_reserva,fecha_viaje,estado) VALUES (7,4,'2026-10-25','2027-03-22','Pendiente')
+
+12/07/2026 04:37:02.874 Statement result:
+1 Row Affected12/07/2026 04:37:02.876 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #131:
+	   1. INSERT INTO reserva (id_cliente,id_empleado,fecha_reserva,fecha_viaje,estado) VALUES (8,2,'2026-11-01','2027-04-02','Pagada')
+
+12/07/2026 04:37:02.884 Statement result:
+1 Row Affected12/07/2026 04:37:02.886 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #132:
+	   1. INSERT INTO reserva (id_cliente,id_empleado,fecha_reserva,fecha_viaje,estado) VALUES (9,1,'2026-11-03','2027-04-12','Pendiente')
+
+12/07/2026 04:37:02.892 Statement result:
+1 Row Affected12/07/2026 04:37:02.893 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #133:
+	   1. INSERT INTO reserva (id_cliente,id_empleado,fecha_reserva,fecha_viaje,estado) VALUES (10,4,'2026-11-08','2027-04-25','Pagada')
+
+12/07/2026 04:37:02.898 Statement result:
+1 Row Affected12/07/2026 04:37:02.899 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #134:
+	   1. INSERT INTO reserva (id_cliente,id_empleado,fecha_reserva,fecha_viaje,estado) VALUES (11,2,'2026-11-12','2027-05-05','Cancelada')
+
+12/07/2026 04:37:02.903 Statement result:
+1 Row Affected12/07/2026 04:37:02.904 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #135:
+	   1. INSERT INTO reserva (id_cliente,id_empleado,fecha_reserva,fecha_viaje,estado) VALUES (12,1,'2026-11-15','2027-05-18','Pagada')
+
+12/07/2026 04:37:02.907 Statement result:
+1 Row Affected12/07/2026 04:37:02.910 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #136:
+	   1. INSERT INTO reserva (id_cliente,id_empleado,fecha_reserva,fecha_viaje,estado) VALUES (13,4,'2026-11-20','2027-06-01','Pendiente')
+
+12/07/2026 04:37:02.914 Statement result:
+1 Row Affected12/07/2026 04:37:02.915 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #137:
+	   1. INSERT INTO reserva (id_cliente,id_empleado,fecha_reserva,fecha_viaje,estado) VALUES (14,2,'2026-11-25','2027-06-15','Pagada')
+
+12/07/2026 04:37:02.918 Statement result:
+1 Row Affected12/07/2026 04:37:02.919 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #138:
+	   1. INSERT INTO reserva (id_cliente,id_empleado,fecha_reserva,fecha_viaje,estado) VALUES (15,1,'2026-11-30','2027-07-01','Pendiente')
+
+12/07/2026 04:37:02.923 Statement result:
+1 Row Affected12/07/2026 04:37:02.924 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #139:
+	   1. INSERT INTO detalle_reserva (id_reserva,id_paquete,cantidad,precio_unitario) VALUES (1,1,2,650.0)
+
+12/07/2026 04:37:02.974 Statement result:
+1 Row Affected12/07/2026 04:37:02.976 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #140:
+	   1. INSERT INTO detalle_reserva (id_reserva,id_paquete,cantidad,precio_unitario) VALUES (2,2,1,320.0)
+
+12/07/2026 04:37:02.982 Statement result:
+1 Row Affected12/07/2026 04:37:02.985 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #141:
+	   1. INSERT INTO detalle_reserva (id_reserva,id_paquete,cantidad,precio_unitario) VALUES (2,3,1,380.0)
+
+12/07/2026 04:37:02.987 Statement result:
+1 Row Affected12/07/2026 04:37:02.988 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #142:
+	   1. INSERT INTO detalle_reserva (id_reserva,id_paquete,cantidad,precio_unitario) VALUES (3,6,2,540.0)
+
+12/07/2026 04:37:02.992 Statement result:
+1 Row Affected12/07/2026 04:37:02.993 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #143:
+	   1. INSERT INTO detalle_reserva (id_reserva,id_paquete,cantidad,precio_unitario) VALUES (4,9,2,980.0)
+
+12/07/2026 04:37:02.998 Statement result:
+1 Row Affected12/07/2026 04:37:02.999 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #144:
+	   1. INSERT INTO detalle_reserva (id_reserva,id_paquete,cantidad,precio_unitario) VALUES (5,13,2,1450.0)
+
+12/07/2026 04:37:03.003 Statement result:
+1 Row Affected12/07/2026 04:37:03.003 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #145:
+	   1. INSERT INTO detalle_reserva (id_reserva,id_paquete,cantidad,precio_unitario) VALUES (6,4,3,290.0)
+
+12/07/2026 04:37:03.005 Statement result:
+1 Row Affected12/07/2026 04:37:03.007 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #146:
+	   1. INSERT INTO detalle_reserva (id_reserva,id_paquete,cantidad,precio_unitario) VALUES (7,7,2,610.0)
+
+12/07/2026 04:37:03.011 Statement result:
+1 Row Affected12/07/2026 04:37:03.012 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #147:
+	   1. INSERT INTO detalle_reserva (id_reserva,id_paquete,cantidad,precio_unitario) VALUES (7,8,2,260.0)
+
+12/07/2026 04:37:03.016 Statement result:
+1 Row Affected12/07/2026 04:37:03.017 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #148:
+	   1. INSERT INTO detalle_reserva (id_reserva,id_paquete,cantidad,precio_unitario) VALUES (8,10,1,1100.0)
+
+12/07/2026 04:37:03.021 Statement result:
+1 Row Affected12/07/2026 04:37:03.022 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #149:
+	   1. INSERT INTO detalle_reserva (id_reserva,id_paquete,cantidad,precio_unitario) VALUES (9,11,2,870.0)
+
+12/07/2026 04:37:03.025 Statement result:
+1 Row Affected12/07/2026 04:37:03.026 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #150:
+	   1. INSERT INTO detalle_reserva (id_reserva,id_paquete,cantidad,precio_unitario) VALUES (10,5,2,420.0)
+
+12/07/2026 04:37:03.028 Statement result:
+1 Row Affected12/07/2026 04:37:03.029 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #151:
+	   1. INSERT INTO detalle_reserva (id_reserva,id_paquete,cantidad,precio_unitario) VALUES (11,12,2,720.0)
+
+12/07/2026 04:37:03.034 Statement result:
+1 Row Affected12/07/2026 04:37:03.034 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #152:
+	   1. INSERT INTO detalle_reserva (id_reserva,id_paquete,cantidad,precio_unitario) VALUES (12,14,2,480.0)
+
+12/07/2026 04:37:03.037 Statement result:
+1 Row Affected12/07/2026 04:37:03.039 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #153:
+	   1. INSERT INTO detalle_reserva (id_reserva,id_paquete,cantidad,precio_unitario) VALUES (13,1,1,650.0)
+
+12/07/2026 04:37:03.045 Statement result:
+1 Row Affected12/07/2026 04:37:03.046 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #154:
+	   1. INSERT INTO detalle_reserva (id_reserva,id_paquete,cantidad,precio_unitario) VALUES (13,5,1,420.0)
+
+12/07/2026 04:37:03.047 Statement result:
+1 Row Affected12/07/2026 04:37:03.047 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #155:
+	   1. INSERT INTO detalle_reserva (id_reserva,id_paquete,cantidad,precio_unitario) VALUES (14,2,4,320.0)
+
+12/07/2026 04:37:03.051 Statement result:
+1 Row Affected12/07/2026 04:37:03.054 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #156:
+	   1. INSERT INTO detalle_reserva (id_reserva,id_paquete,cantidad,precio_unitario) VALUES (15,6,1,540.0)
+
+12/07/2026 04:37:03.056 Statement result:
+1 Row Affected12/07/2026 04:37:03.057 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #157:
+	   1. INSERT INTO pago (id_reserva,id_metodo_pago,monto,fecha_pago) VALUES (1,2,650.0,'2026-10-01')
+
+12/07/2026 04:37:03.092 Statement result:
+1 Row Affected12/07/2026 04:37:03.094 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #158:
+	   1. INSERT INTO pago (id_reserva,id_metodo_pago,monto,fecha_pago) VALUES (1,4,650.0,'2026-10-01')
+
+12/07/2026 04:37:03.099 Statement result:
+1 Row Affected12/07/2026 04:37:03.100 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #159:
+	   1. INSERT INTO pago (id_reserva,id_metodo_pago,monto,fecha_pago) VALUES (2,3,700.0,'2026-10-05')
+
+12/07/2026 04:37:03.102 Statement result:
+1 Row Affected12/07/2026 04:37:03.103 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #160:
+	   1. INSERT INTO pago (id_reserva,id_metodo_pago,monto,fecha_pago) VALUES (3,1,324.0,'2026-10-10')
+
+12/07/2026 04:37:03.108 Statement result:
+1 Row Affected12/07/2026 04:37:03.110 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #161:
+	   1. INSERT INTO pago (id_reserva,id_metodo_pago,monto,fecha_pago) VALUES (4,4,980.0,'2026-10-12')
+
+12/07/2026 04:37:03.111 Statement result:
+1 Row Affected12/07/2026 04:37:03.112 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #162:
+	   1. INSERT INTO pago (id_reserva,id_metodo_pago,monto,fecha_pago) VALUES (4,4,980.0,'2026-10-12')
+
+12/07/2026 04:37:03.115 Statement result:
+1 Row Affected12/07/2026 04:37:03.116 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #163:
+	   1. INSERT INTO pago (id_reserva,id_metodo_pago,monto,fecha_pago) VALUES (6,1,870.0,'2026-10-20')
+
+12/07/2026 04:37:03.119 Statement result:
+1 Row Affected12/07/2026 04:37:03.119 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #164:
+	   1. INSERT INTO pago (id_reserva,id_metodo_pago,monto,fecha_pago) VALUES (7,1,522.0,'2026-10-25')
+
+12/07/2026 04:37:03.122 Statement result:
+1 Row Affected12/07/2026 04:37:03.122 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #165:
+	   1. INSERT INTO pago (id_reserva,id_metodo_pago,monto,fecha_pago) VALUES (8,2,550.0,'2026-11-01')
+
+12/07/2026 04:37:03.127 Statement result:
+1 Row Affected12/07/2026 04:37:03.128 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #166:
+	   1. INSERT INTO pago (id_reserva,id_metodo_pago,monto,fecha_pago) VALUES (8,4,550.0,'2026-11-01')
+
+12/07/2026 04:37:03.133 Statement result:
+1 Row Affected12/07/2026 04:37:03.134 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #167:
+	   1. INSERT INTO pago (id_reserva,id_metodo_pago,monto,fecha_pago) VALUES (9,1,522.0,'2026-11-03')
+
+12/07/2026 04:37:03.138 Statement result:
+1 Row Affected12/07/2026 04:37:03.139 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #168:
+	   1. INSERT INTO pago (id_reserva,id_metodo_pago,monto,fecha_pago) VALUES (10,5,840.0,'2026-11-08')
+
+12/07/2026 04:37:03.143 Statement result:
+1 Row Affected12/07/2026 04:37:03.144 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #169:
+	   1. INSERT INTO pago (id_reserva,id_metodo_pago,monto,fecha_pago) VALUES (12,3,480.0,'2026-11-15')
+
+12/07/2026 04:37:03.147 Statement result:
+1 Row Affected12/07/2026 04:37:03.149 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #170:
+	   1. INSERT INTO pago (id_reserva,id_metodo_pago,monto,fecha_pago) VALUES (12,4,480.0,'2026-11-15')
+
+12/07/2026 04:37:03.153 Statement result:
+1 Row Affected12/07/2026 04:37:03.154 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #171:
+	   1. INSERT INTO pago (id_reserva,id_metodo_pago,monto,fecha_pago) VALUES (13,1,321.0,'2026-11-20')
+
+12/07/2026 04:37:03.158 Statement result:
+1 Row Affected12/07/2026 04:37:03.160 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #172:
+	   1. INSERT INTO pago (id_reserva,id_metodo_pago,monto,fecha_pago) VALUES (14,4,640.0,'2026-11-25')
+
+12/07/2026 04:37:03.163 Statement result:
+1 Row Affected12/07/2026 04:37:03.164 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #173:
+	   1. INSERT INTO pago (id_reserva,id_metodo_pago,monto,fecha_pago) VALUES (14,4,640.0,'2026-11-25')
+
+12/07/2026 04:37:03.167 Statement result:
+1 Row Affected12/07/2026 04:37:03.168 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #174:
+	   1. INSERT INTO pago (id_reserva,id_metodo_pago,monto,fecha_pago) VALUES (15,1,162.0,'2026-11-30')
+
+12/07/2026 04:37:03.171 Statement result:
+1 Row Affected
+
+---------------------- 
+ERROR/WARNING Summary for file: /home/josephcarias/proyecto-iris/tablas/script-tablas3.sql
+---------------------- 
+
+
+1.
+12/07/2026 04:37:03.172 		SQLCODE: -340 No se ha definido la base de datos (espacio de nombres)"
+12/07/2026 04:37:03.174 		         No se ha encontrado la base de datos 'agencia_viajes'
+12/07/2026 04:37:03.174 		SQLCODE: -340 No se ha definido la base de datos (espacio de nombres)"
+12/07/2026 04:37:03.174 		         No se ha encontrado la base de datos 'agencia_viajes'
+
+
+
+Statements
+.................compiled: 174
+.....with errors reported: 1
+...with warnings reported: 0
+
+12/07/2026 04:37:03.180 Log stopped
+12/07/2026 04:37:03.180 ------------------------------------------
+
+
+12/07/2026 05:13:32.282 Log restarted
+
+++++++  Processing SQL script file: /home/josephcarias/proyecto-iris/tablas/script-tablas3.sql  +++++       12/06/2026 23:13:36
+
+12/07/2026 05:13:36.038 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #1:
+	   1. DROP DATABASE agencia_viajes
+
+12/07/2026 05:13:41.484 Statement result:
+4 Rows Affected12/07/2026 05:13:41.485 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #2:
+	   1. CREATE DATABASE agencia_viajes
+
+12/07/2026 05:13:41.652 Statement result:
+0 Rows Affected12/07/2026 05:13:41.657 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #3:
+	   1. USE DATABASE agencia_viajes
+
+12/07/2026 05:13:41.665 Statement result:
+0 Rows Affected12/07/2026 05:13:41.667 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #4:
+	   1. CREATE TABLE pais (
+	   2.     id_pais      INT AUTO_INCREMENT PRIMARY KEY,
+	   3.     nombre       VARCHAR(60) NOT NULL,
+	   4.     codigo_iso   CHAR(2)     NOT NULL,
+	   5.     CONSTRAINT uq_pais_nombre UNIQUE (nombre),
+	   6.     CONSTRAINT uq_pais_iso    UNIQUE (codigo_iso)
+	   7. )
+
+12/07/2026 05:13:42.919 Statement result:
+0 Rows Affected12/07/2026 05:13:42.921 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #5:
+	   1. CREATE TABLE destino (
+	   2.     id_destino   INT AUTO_INCREMENT PRIMARY KEY,
+	   3.     nombre       VARCHAR(80)  NOT NULL,
+	   4.     id_pais      INT          NOT NULL,
+	   5.     descripcion  VARCHAR(255),
+	   6.     CONSTRAINT fk_destino_pais FOREIGN KEY (id_pais) REFERENCES pais (id_pais)
+	   7. )
+
+12/07/2026 05:13:43.121 Statement result:
+0 Rows Affected12/07/2026 05:13:43.121 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #6:
+	   1. CREATE TABLE hotel (
+	   2.     id_hotel     INT AUTO_INCREMENT PRIMARY KEY,
+	   3.     nombre       VARCHAR(80)  NOT NULL,
+	   4.     id_destino   INT          NOT NULL,
+	   5.     categoria    INT          NOT NULL DEFAULT 3,
+	   6.     precio_noche DECIMAL(10,2) NOT NULL,
+	   7.     CONSTRAINT fk_hotel_destino FOREIGN KEY (id_destino) REFERENCES destino (id_destino)
+	   8. )
+
+12/07/2026 05:13:43.256 Statement result:
+0 Rows Affected12/07/2026 05:13:43.256 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #7:
+	   1. CREATE TABLE paquete (
+	   2.     id_paquete    INT AUTO_INCREMENT PRIMARY KEY,
+	   3.     nombre        VARCHAR(100) NOT NULL,
+	   4.     id_hotel      INT          NOT NULL,
+	   5.     duracion_dias INT          NOT NULL,
+	   6.     precio_base   DECIMAL(10,2) NOT NULL,
+	   7.     estado        VARCHAR(15)  NOT NULL DEFAULT 'Activo',
+	   8.     CONSTRAINT fk_paquete_hotel FOREIGN KEY (id_hotel) REFERENCES hotel (id_hotel)
+	   9. )
+
+12/07/2026 05:13:43.397 Statement result:
+0 Rows Affected12/07/2026 05:13:43.398 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #8:
+	   1. CREATE TABLE cliente (
+	   2.     id_cliente     INT AUTO_INCREMENT PRIMARY KEY,
+	   3.     nombre         VARCHAR(60)  NOT NULL,
+	   4.     apellido       VARCHAR(60)  NOT NULL,
+	   5.     email          VARCHAR(100) NOT NULL,
+	   6.     fecha_registro DATE         NOT NULL DEFAULT CURRENT_DATE,
+	   7.     CONSTRAINT uq_cliente_email UNIQUE (email)
+	   8. )
+
+12/07/2026 05:13:43.563 Statement result:
+0 Rows Affected12/07/2026 05:13:43.565 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #9:
+	   1. CREATE TABLE telefono (
+	   2.     id_telefono INT AUTO_INCREMENT PRIMARY KEY,
+	   3.     id_cliente  INT         NOT NULL,
+	   4.     numero      VARCHAR(20) NOT NULL,
+	   5.     tipo        VARCHAR(15) NOT NULL DEFAULT 'Movil',
+	   6.     CONSTRAINT fk_telefono_cliente FOREIGN KEY (id_cliente) REFERENCES cliente (id_cliente)
+	   7. )
+
+12/07/2026 05:13:43.790 Statement result:
+0 Rows Affected12/07/2026 05:13:43.796 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #10:
+	   1. CREATE TABLE empleado (
+	   2.     id_empleado INT AUTO_INCREMENT PRIMARY KEY,
+	   3.     nombre      VARCHAR(60)  NOT NULL,
+	   4.     apellido    VARCHAR(60)  NOT NULL,
+	   5.     cargo       VARCHAR(50)  NOT NULL,
+	   6.     email       VARCHAR(100) NOT NULL,
+	   7.     CONSTRAINT uq_empleado_email UNIQUE (email)
+	   8. )
+
+12/07/2026 05:13:43.941 Statement result:
+0 Rows Affected12/07/2026 05:13:43.942 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #11:
+	   1. CREATE TABLE metodo_pago (
+	   2.     id_metodo_pago INT AUTO_INCREMENT PRIMARY KEY,
+	   3.     nombre         VARCHAR(40) NOT NULL,
+	   4.     CONSTRAINT uq_metodo_pago_nombre UNIQUE (nombre)
+	   5. )
+
+12/07/2026 05:13:44.081 Statement result:
+0 Rows Affected12/07/2026 05:13:44.082 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #12:
+	   1. CREATE TABLE reserva (
+	   2.     id_reserva    INT AUTO_INCREMENT PRIMARY KEY,
+	   3.     id_cliente    INT         NOT NULL,
+	   4.     id_empleado   INT         NOT NULL,
+	   5.     fecha_reserva DATE        NOT NULL DEFAULT CURRENT_DATE,
+	   6.     fecha_viaje   DATE        NOT NULL,
+	   7.     estado        VARCHAR(15) NOT NULL DEFAULT 'Pendiente',
+	   8.     CONSTRAINT fk_reserva_cliente  FOREIGN KEY (id_cliente)  REFERENCES cliente (id_cliente),
+	   9.     CONSTRAINT fk_reserva_empleado FOREIGN KEY (id_empleado) REFERENCES empleado (id_empleado)
+	  10. )
+
+12/07/2026 05:13:44.335 Statement result:
+0 Rows Affected12/07/2026 05:13:44.335 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #13:
+	   1. CREATE TABLE detalle_reserva (
+	   2.     id_reserva      INT NOT NULL,
+	   3.     id_paquete      INT NOT NULL,
+	   4.     cantidad        INT NOT NULL DEFAULT 1,
+	   5.     precio_unitario DECIMAL(10,2) NOT NULL,
+	   6.     CONSTRAINT pk_detalle_reserva PRIMARY KEY (id_reserva, id_paquete),
+	   7.     CONSTRAINT fk_detalle_reserva FOREIGN KEY (id_reserva) REFERENCES reserva (id_reserva),
+	   8.     CONSTRAINT fk_detalle_paquete FOREIGN KEY (id_paquete) REFERENCES paquete (id_paquete)
+	   9. )
+
+12/07/2026 05:13:44.481 Statement result:
+0 Rows Affected12/07/2026 05:13:44.488 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #14:
+	   1. CREATE TABLE pago (
+	   2.     id_pago        INT AUTO_INCREMENT PRIMARY KEY,
+	   3.     id_reserva     INT NOT NULL,
+	   4.     id_metodo_pago INT NOT NULL,
+	   5.     monto          DECIMAL(10,2) NOT NULL,
+	   6.     fecha_pago     DATE NOT NULL DEFAULT CURRENT_DATE,
+	   7.     CONSTRAINT fk_pago_reserva FOREIGN KEY (id_reserva)     REFERENCES reserva (id_reserva),
+	   8.     CONSTRAINT fk_pago_metodo  FOREIGN KEY (id_metodo_pago) REFERENCES metodo_pago (id_metodo_pago)
+	   9. )
+
+12/07/2026 05:13:44.650 Statement result:
+0 Rows Affected12/07/2026 05:13:44.651 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #15:
+	   1. CREATE INDEX idx_destino_pais       ON destino (id_pais)
+
+12/07/2026 05:13:44.892 Statement result:
+0 Rows Affected12/07/2026 05:13:44.893 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #16:
+	   1. CREATE INDEX idx_hotel_destino      ON hotel (id_destino)
+
+12/07/2026 05:13:45.087 Statement result:
+0 Rows Affected12/07/2026 05:13:45.090 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #17:
+	   1. CREATE INDEX idx_paquete_hotel      ON paquete (id_hotel)
+
+12/07/2026 05:13:45.266 Statement result:
+0 Rows Affected12/07/2026 05:13:45.266 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #18:
+	   1. CREATE INDEX idx_telefono_cliente   ON telefono (id_cliente)
+
+12/07/2026 05:13:45.546 Statement result:
+0 Rows Affected12/07/2026 05:13:45.560 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #19:
+	   1. CREATE INDEX idx_reserva_cliente    ON reserva (id_cliente)
+
+12/07/2026 05:13:45.756 Statement result:
+0 Rows Affected12/07/2026 05:13:45.759 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #20:
+	   1. CREATE INDEX idx_reserva_empleado   ON reserva (id_empleado)
+
+12/07/2026 05:13:45.949 Statement result:
+0 Rows Affected12/07/2026 05:13:45.949 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #21:
+	   1. CREATE INDEX idx_reserva_fechaviaje ON reserva (fecha_viaje)
+
+12/07/2026 05:13:46.160 Statement result:
+0 Rows Affected12/07/2026 05:13:46.160 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #22:
+	   1. CREATE INDEX idx_detalle_paquete    ON detalle_reserva (id_paquete)
+
+12/07/2026 05:13:46.335 Statement result:
+0 Rows Affected12/07/2026 05:13:46.342 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #23:
+	   1. CREATE INDEX idx_pago_reserva       ON pago (id_reserva)
+
+12/07/2026 05:13:46.521 Statement result:
+0 Rows Affected12/07/2026 05:13:46.524 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #24:
+	   1. CREATE INDEX idx_pago_metodo        ON pago (id_metodo_pago)
+
+12/07/2026 05:13:46.705 Statement result:
+0 Rows Affected12/07/2026 05:13:46.705 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #25:
+	   1. CREATE INDEX idx_cliente_apellido   ON cliente (apellido, nombre)
+
+12/07/2026 05:13:46.964 Statement result:
+0 Rows Affected12/07/2026 05:13:46.972 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #26:
+	   1. INSERT INTO pais (nombre,codigo_iso) VALUES ('Honduras','HN')
+
+12/07/2026 05:13:46.992 Statement result:
+1 Row Affected12/07/2026 05:13:46.993 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #27:
+	   1. INSERT INTO pais (nombre,codigo_iso) VALUES ('Guatemala','GT')
+
+12/07/2026 05:13:46.999 Statement result:
+1 Row Affected12/07/2026 05:13:46.999 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #28:
+	   1. INSERT INTO pais (nombre,codigo_iso) VALUES ('El Salvador','SV')
+
+12/07/2026 05:13:47.001 Statement result:
+1 Row Affected12/07/2026 05:13:47.003 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #29:
+	   1. INSERT INTO pais (nombre,codigo_iso) VALUES ('Costa Rica','CR')
+
+12/07/2026 05:13:47.010 Statement result:
+1 Row Affected12/07/2026 05:13:47.011 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #30:
+	   1. INSERT INTO pais (nombre,codigo_iso) VALUES ('Panama','PA')
+
+12/07/2026 05:13:47.015 Statement result:
+1 Row Affected12/07/2026 05:13:47.018 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #31:
+	   1. INSERT INTO pais (nombre,codigo_iso) VALUES ('Mexico','MX')
+
+12/07/2026 05:13:47.020 Statement result:
+1 Row Affected12/07/2026 05:13:47.022 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #32:
+	   1. INSERT INTO pais (nombre,codigo_iso) VALUES ('Nicaragua','NI')
+
+12/07/2026 05:13:47.026 Statement result:
+1 Row Affected12/07/2026 05:13:47.026 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #33:
+	   1. INSERT INTO pais (nombre,codigo_iso) VALUES ('Belice','BZ')
+
+12/07/2026 05:13:47.029 Statement result:
+1 Row Affected12/07/2026 05:13:47.030 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #34:
+	   1. INSERT INTO destino (nombre,id_pais,descripcion) VALUES ('Roatan',1,'Isla caribena con arrecife de coral y playas de arena blanca')
+
+12/07/2026 05:13:47.135 Statement result:
+1 Row Affected12/07/2026 05:13:47.137 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #35:
+	   1. INSERT INTO destino (nombre,id_pais,descripcion) VALUES ('Copan Ruinas',1,'Sitio arqueologico maya declarado Patrimonio de la Humanidad')
+
+12/07/2026 05:13:47.143 Statement result:
+1 Row Affected12/07/2026 05:13:47.145 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #36:
+	   1. INSERT INTO destino (nombre,id_pais,descripcion) VALUES ('La Ceiba',1,'Puerta de entrada a Pico Bonito y a las Islas de la Bahia')
+
+12/07/2026 05:13:47.150 Statement result:
+1 Row Affected12/07/2026 05:13:47.152 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #37:
+	   1. INSERT INTO destino (nombre,id_pais,descripcion) VALUES ('Tela',1,'Playas del Caribe y jardin botanico Lancetilla')
+
+12/07/2026 05:13:47.157 Statement result:
+1 Row Affected12/07/2026 05:13:47.158 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #38:
+	   1. INSERT INTO destino (nombre,id_pais,descripcion) VALUES ('Utila',1,'Isla famosa por el buceo y el avistamiento de tiburon ballena')
+
+12/07/2026 05:13:47.163 Statement result:
+1 Row Affected12/07/2026 05:13:47.164 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #39:
+	   1. INSERT INTO destino (nombre,id_pais,descripcion) VALUES ('Antigua Guatemala',2,'Ciudad colonial rodeada de volcanes')
+
+12/07/2026 05:13:47.167 Statement result:
+1 Row Affected12/07/2026 05:13:47.169 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #40:
+	   1. INSERT INTO destino (nombre,id_pais,descripcion) VALUES ('Flores y Tikal',2,'Isla en el lago Peten Itza y acceso a las ruinas de Tikal')
+
+12/07/2026 05:13:47.175 Statement result:
+1 Row Affected12/07/2026 05:13:47.176 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #41:
+	   1. INSERT INTO destino (nombre,id_pais,descripcion) VALUES ('El Tunco',3,'Playa de surf en la costa del Pacifico salvadoreno')
+
+12/07/2026 05:13:47.182 Statement result:
+1 Row Affected12/07/2026 05:13:47.184 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #42:
+	   1. INSERT INTO destino (nombre,id_pais,descripcion) VALUES ('La Fortuna',4,'Volcan Arenal, aguas termales y cataratas')
+
+12/07/2026 05:13:47.188 Statement result:
+1 Row Affected12/07/2026 05:13:47.190 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #43:
+	   1. INSERT INTO destino (nombre,id_pais,descripcion) VALUES ('Manuel Antonio',4,'Parque nacional con playas y vida silvestre')
+
+12/07/2026 05:13:47.194 Statement result:
+1 Row Affected12/07/2026 05:13:47.195 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #44:
+	   1. INSERT INTO destino (nombre,id_pais,descripcion) VALUES ('Ciudad de Panama',5,'Canal de Panama y casco antiguo')
+
+12/07/2026 05:13:47.216 Statement result:
+1 Row Affected12/07/2026 05:13:47.218 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #45:
+	   1. INSERT INTO destino (nombre,id_pais,descripcion) VALUES ('Bocas del Toro',5,'Archipielago caribeno con playas y snorkel')
+
+12/07/2026 05:13:47.222 Statement result:
+1 Row Affected12/07/2026 05:13:47.223 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #46:
+	   1. INSERT INTO destino (nombre,id_pais,descripcion) VALUES ('Cancun',6,'Zona hotelera con playas y cenotes cercanos')
+
+12/07/2026 05:13:47.226 Statement result:
+1 Row Affected12/07/2026 05:13:47.226 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #47:
+	   1. INSERT INTO destino (nombre,id_pais,descripcion) VALUES ('Granada',7,'Ciudad colonial a orillas del lago Cocibolca')
+
+12/07/2026 05:13:47.230 Statement result:
+1 Row Affected12/07/2026 05:13:47.232 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #48:
+	   1. INSERT INTO destino (nombre,id_pais,descripcion) VALUES ('San Pedro',8,'Isla Ambergris Caye con la segunda barrera de coral mas grande del mundo')
+
+12/07/2026 05:13:47.235 Statement result:
+1 Row Affected12/07/2026 05:13:47.236 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #49:
+	   1. INSERT INTO hotel (nombre,id_destino,categoria,precio_noche) VALUES ('Hotel Bahia Azul',1,4,95.0)
+
+12/07/2026 05:13:47.274 Statement result:
+1 Row Affected12/07/2026 05:13:47.274 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #50:
+	   1. INSERT INTO hotel (nombre,id_destino,categoria,precio_noche) VALUES ('Hotel Casa Maya',2,3,60.0)
+
+12/07/2026 05:13:47.277 Statement result:
+1 Row Affected12/07/2026 05:13:47.281 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #51:
+	   1. INSERT INTO hotel (nombre,id_destino,categoria,precio_noche) VALUES ('Hotel Pico Verde',3,3,55.0)
+
+12/07/2026 05:13:47.283 Statement result:
+1 Row Affected12/07/2026 05:13:47.283 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #52:
+	   1. INSERT INTO hotel (nombre,id_destino,categoria,precio_noche) VALUES ('Hotel Costa Tela',4,4,85.0)
+
+12/07/2026 05:13:47.285 Statement result:
+1 Row Affected12/07/2026 05:13:47.286 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #53:
+	   1. INSERT INTO hotel (nombre,id_destino,categoria,precio_noche) VALUES ('Hostal Isla Coral',5,2,40.0)
+
+12/07/2026 05:13:47.291 Statement result:
+1 Row Affected12/07/2026 05:13:47.292 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #54:
+	   1. INSERT INTO hotel (nombre,id_destino,categoria,precio_noche) VALUES ('Hotel Santa Catalina',6,4,110.0)
+
+12/07/2026 05:13:47.295 Statement result:
+1 Row Affected12/07/2026 05:13:47.296 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #55:
+	   1. INSERT INTO hotel (nombre,id_destino,categoria,precio_noche) VALUES ('Hotel Lago Peten',7,3,70.0)
+
+12/07/2026 05:13:47.298 Statement result:
+1 Row Affected12/07/2026 05:13:47.298 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #56:
+	   1. INSERT INTO hotel (nombre,id_destino,categoria,precio_noche) VALUES ('Hotel Olas del Tunco',8,3,65.0)
+
+12/07/2026 05:13:47.302 Statement result:
+1 Row Affected12/07/2026 05:13:47.303 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #57:
+	   1. INSERT INTO hotel (nombre,id_destino,categoria,precio_noche) VALUES ('Hotel Volcan Arenal',9,5,180.0)
+
+12/07/2026 05:13:47.306 Statement result:
+1 Row Affected12/07/2026 05:13:47.308 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #58:
+	   1. INSERT INTO hotel (nombre,id_destino,categoria,precio_noche) VALUES ('Hotel Selva y Mar',10,4,130.0)
+
+12/07/2026 05:13:47.312 Statement result:
+1 Row Affected12/07/2026 05:13:47.313 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #59:
+	   1. INSERT INTO hotel (nombre,id_destino,categoria,precio_noche) VALUES ('Hotel Canal Plaza',11,5,150.0)
+
+12/07/2026 05:13:47.315 Statement result:
+1 Row Affected12/07/2026 05:13:47.316 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #60:
+	   1. INSERT INTO hotel (nombre,id_destino,categoria,precio_noche) VALUES ('Hotel Cayo Palma',12,3,90.0)
+
+12/07/2026 05:13:47.319 Statement result:
+1 Row Affected12/07/2026 05:13:47.319 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #61:
+	   1. INSERT INTO hotel (nombre,id_destino,categoria,precio_noche) VALUES ('Hotel Playa Caribe',13,5,200.0)
+
+12/07/2026 05:13:47.324 Statement result:
+1 Row Affected12/07/2026 05:13:47.325 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #62:
+	   1. INSERT INTO hotel (nombre,id_destino,categoria,precio_noche) VALUES ('Hotel Casa Colonial',14,4,100.0)
+
+12/07/2026 05:13:47.327 Statement result:
+1 Row Affected12/07/2026 05:13:47.328 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #63:
+	   1. INSERT INTO hotel (nombre,id_destino,categoria,precio_noche) VALUES ('Hotel Barrera del Coral',15,4,140.0)
+
+12/07/2026 05:13:47.331 Statement result:
+1 Row Affected12/07/2026 05:13:47.332 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #64:
+	   1. INSERT INTO paquete (nombre,id_hotel,duracion_dias,precio_base,estado) VALUES ('Roatan Todo Incluido',1,5,650.0,'Activo')
+
+12/07/2026 05:13:47.369 Statement result:
+1 Row Affected12/07/2026 05:13:47.371 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #65:
+	   1. INSERT INTO paquete (nombre,id_hotel,duracion_dias,precio_base,estado) VALUES ('Ruta Maya Copan',2,3,320.0,'Activo')
+
+12/07/2026 05:13:47.377 Statement result:
+1 Row Affected12/07/2026 05:13:47.378 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #66:
+	   1. INSERT INTO paquete (nombre,id_hotel,duracion_dias,precio_base,estado) VALUES ('Aventura Pico Bonito',3,4,380.0,'Activo')
+
+12/07/2026 05:13:47.382 Statement result:
+1 Row Affected12/07/2026 05:13:47.383 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #67:
+	   1. INSERT INTO paquete (nombre,id_hotel,duracion_dias,precio_base,estado) VALUES ('Escapada a Tela',4,3,290.0,'Activo')
+
+12/07/2026 05:13:47.388 Statement result:
+1 Row Affected12/07/2026 05:13:47.388 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #68:
+	   1. INSERT INTO paquete (nombre,id_hotel,duracion_dias,precio_base,estado) VALUES ('Buceo en Utila',5,4,420.0,'Activo')
+
+12/07/2026 05:13:47.393 Statement result:
+1 Row Affected12/07/2026 05:13:47.395 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #69:
+	   1. INSERT INTO paquete (nombre,id_hotel,duracion_dias,precio_base,estado) VALUES ('Antigua Colonial',6,4,540.0,'Activo')
+
+12/07/2026 05:13:47.398 Statement result:
+1 Row Affected12/07/2026 05:13:47.399 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #70:
+	   1. INSERT INTO paquete (nombre,id_hotel,duracion_dias,precio_base,estado) VALUES ('Tikal Misterioso',7,5,610.0,'Activo')
+
+12/07/2026 05:13:47.404 Statement result:
+1 Row Affected12/07/2026 05:13:47.406 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #71:
+	   1. INSERT INTO paquete (nombre,id_hotel,duracion_dias,precio_base,estado) VALUES ('Surf en El Tunco',8,3,260.0,'Activo')
+
+12/07/2026 05:13:47.410 Statement result:
+1 Row Affected12/07/2026 05:13:47.411 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #72:
+	   1. INSERT INTO paquete (nombre,id_hotel,duracion_dias,precio_base,estado) VALUES ('Arenal Aventura',9,5,980.0,'Activo')
+
+12/07/2026 05:13:47.413 Statement result:
+1 Row Affected12/07/2026 05:13:47.414 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #73:
+	   1. INSERT INTO paquete (nombre,id_hotel,duracion_dias,precio_base,estado) VALUES ('Manuel Antonio Natural',10,6,1100.0,'Activo')
+
+12/07/2026 05:13:47.417 Statement result:
+1 Row Affected12/07/2026 05:13:47.418 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #74:
+	   1. INSERT INTO paquete (nombre,id_hotel,duracion_dias,precio_base,estado) VALUES ('Canal y Ciudad de Panama',11,4,870.0,'Activo')
+
+12/07/2026 05:13:47.420 Statement result:
+1 Row Affected12/07/2026 05:13:47.421 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #75:
+	   1. INSERT INTO paquete (nombre,id_hotel,duracion_dias,precio_base,estado) VALUES ('Bocas del Toro Snorkel',12,5,720.0,'Activo')
+
+12/07/2026 05:13:47.426 Statement result:
+1 Row Affected12/07/2026 05:13:47.427 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #76:
+	   1. INSERT INTO paquete (nombre,id_hotel,duracion_dias,precio_base,estado) VALUES ('Cancun Premium',13,6,1450.0,'Activo')
+
+12/07/2026 05:13:47.430 Statement result:
+1 Row Affected12/07/2026 05:13:47.431 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #77:
+	   1. INSERT INTO paquete (nombre,id_hotel,duracion_dias,precio_base,estado) VALUES ('Granada Cultural',14,4,480.0,'Activo')
+
+12/07/2026 05:13:47.435 Statement result:
+1 Row Affected12/07/2026 05:13:47.436 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #78:
+	   1. INSERT INTO paquete (nombre,id_hotel,duracion_dias,precio_base,estado) VALUES ('Belice Barrera de Coral',15,5,990.0,'Inactivo')
+
+12/07/2026 05:13:47.441 Statement result:
+1 Row Affected12/07/2026 05:13:47.442 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #79:
+	   1. INSERT INTO cliente (nombre,apellido,email,fecha_registro) VALUES ('Carlos','Mejia','carlos.mejia@correo.hn','2026-01-10')
+
+12/07/2026 05:13:47.465 Statement result:
+1 Row Affected12/07/2026 05:13:47.466 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #80:
+	   1. INSERT INTO cliente (nombre,apellido,email,fecha_registro) VALUES ('Maria','Lopez','maria.lopez@correo.hn','2026-02-03')
+
+12/07/2026 05:13:47.469 Statement result:
+1 Row Affected12/07/2026 05:13:47.470 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #81:
+	   1. INSERT INTO cliente (nombre,apellido,email,fecha_registro) VALUES ('Jose','Martinez','jose.martinez@correo.hn','2026-02-20')
+
+12/07/2026 05:13:47.476 Statement result:
+1 Row Affected12/07/2026 05:13:47.477 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #82:
+	   1. INSERT INTO cliente (nombre,apellido,email,fecha_registro) VALUES ('Ana','Garcia','ana.garcia@correo.hn','2026-03-15')
+
+12/07/2026 05:13:47.479 Statement result:
+1 Row Affected12/07/2026 05:13:47.481 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #83:
+	   1. INSERT INTO cliente (nombre,apellido,email,fecha_registro) VALUES ('Luis','Rodriguez','luis.rodriguez@correo.hn','2026-04-02')
+
+12/07/2026 05:13:47.484 Statement result:
+1 Row Affected12/07/2026 05:13:47.485 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #84:
+	   1. INSERT INTO cliente (nombre,apellido,email,fecha_registro) VALUES ('Sofia','Perez','sofia.perez@correo.hn','2026-04-28')
+
+12/07/2026 05:13:47.487 Statement result:
+1 Row Affected12/07/2026 05:13:47.487 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #85:
+	   1. INSERT INTO cliente (nombre,apellido,email,fecha_registro) VALUES ('Pedro','Flores','pedro.flores@correo.hn','2026-05-19')
+
+12/07/2026 05:13:47.492 Statement result:
+1 Row Affected12/07/2026 05:13:47.494 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #86:
+	   1. INSERT INTO cliente (nombre,apellido,email,fecha_registro) VALUES ('Laura','Sanchez','laura.sanchez@correo.hn','2026-06-07')
+
+12/07/2026 05:13:47.496 Statement result:
+1 Row Affected12/07/2026 05:13:47.496 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #87:
+	   1. INSERT INTO cliente (nombre,apellido,email,fecha_registro) VALUES ('Miguel','Torres','miguel.torres@correo.hn','2026-07-01')
+
+12/07/2026 05:13:47.499 Statement result:
+1 Row Affected12/07/2026 05:13:47.501 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #88:
+	   1. INSERT INTO cliente (nombre,apellido,email,fecha_registro) VALUES ('Claudia','Reyes','claudia.reyes@correo.hn','2026-07-22')
+
+12/07/2026 05:13:47.504 Statement result:
+1 Row Affected12/07/2026 05:13:47.506 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #89:
+	   1. INSERT INTO cliente (nombre,apellido,email,fecha_registro) VALUES ('Diego','Ramos','diego.ramos@correo.hn','2026-08-12')
+
+12/07/2026 05:13:47.509 Statement result:
+1 Row Affected12/07/2026 05:13:47.509 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #90:
+	   1. INSERT INTO cliente (nombre,apellido,email,fecha_registro) VALUES ('Valeria','Pineda','valeria.pineda@correo.hn','2026-09-05')
+
+12/07/2026 05:13:47.513 Statement result:
+1 Row Affected12/07/2026 05:13:47.514 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #91:
+	   1. INSERT INTO cliente (nombre,apellido,email,fecha_registro) VALUES ('Fernando','Cruz','fernando.cruz@correo.hn','2026-09-30')
+
+12/07/2026 05:13:47.516 Statement result:
+1 Row Affected12/07/2026 05:13:47.516 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #92:
+	   1. INSERT INTO cliente (nombre,apellido,email,fecha_registro) VALUES ('Gabriela','Mendoza','gabriela.mendoza@correo.hn','2026-10-18')
+
+12/07/2026 05:13:47.520 Statement result:
+1 Row Affected12/07/2026 05:13:47.523 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #93:
+	   1. INSERT INTO cliente (nombre,apellido,email,fecha_registro) VALUES ('Oscar','Aguilar','oscar.aguilar@correo.hn','2026-11-09')
+
+12/07/2026 05:13:47.527 Statement result:
+1 Row Affected12/07/2026 05:13:47.529 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #94:
+	   1. INSERT INTO telefono (id_cliente,numero,tipo) VALUES (1,'9907-1131','Movil')
+
+12/07/2026 05:13:47.564 Statement result:
+1 Row Affected12/07/2026 05:13:47.565 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #95:
+	   1. INSERT INTO telefono (id_cliente,numero,tipo) VALUES (2,'9914-1262','Movil')
+
+12/07/2026 05:13:47.568 Statement result:
+1 Row Affected12/07/2026 05:13:47.570 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #96:
+	   1. INSERT INTO telefono (id_cliente,numero,tipo) VALUES (3,'9921-1393','Movil')
+
+12/07/2026 05:13:47.573 Statement result:
+1 Row Affected12/07/2026 05:13:47.574 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #97:
+	   1. INSERT INTO telefono (id_cliente,numero,tipo) VALUES (4,'9928-1524','Movil')
+
+12/07/2026 05:13:47.577 Statement result:
+1 Row Affected12/07/2026 05:13:47.577 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #98:
+	   1. INSERT INTO telefono (id_cliente,numero,tipo) VALUES (5,'9935-1655','Movil')
+
+12/07/2026 05:13:47.580 Statement result:
+1 Row Affected12/07/2026 05:13:47.581 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #99:
+	   1. INSERT INTO telefono (id_cliente,numero,tipo) VALUES (6,'9942-1786','Movil')
+
+12/07/2026 05:13:47.583 Statement result:
+1 Row Affected12/07/2026 05:13:47.584 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #100:
+	   1. INSERT INTO telefono (id_cliente,numero,tipo) VALUES (7,'9949-1917','Movil')
+
+12/07/2026 05:13:47.586 Statement result:
+1 Row Affected12/07/2026 05:13:47.587 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #101:
+	   1. INSERT INTO telefono (id_cliente,numero,tipo) VALUES (8,'9956-2048','Movil')
+
+12/07/2026 05:13:47.593 Statement result:
+1 Row Affected12/07/2026 05:13:47.593 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #102:
+	   1. INSERT INTO telefono (id_cliente,numero,tipo) VALUES (9,'9963-2179','Movil')
+
+12/07/2026 05:13:47.596 Statement result:
+1 Row Affected12/07/2026 05:13:47.598 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #103:
+	   1. INSERT INTO telefono (id_cliente,numero,tipo) VALUES (10,'9970-2310','Movil')
+
+12/07/2026 05:13:47.602 Statement result:
+1 Row Affected12/07/2026 05:13:47.603 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #104:
+	   1. INSERT INTO telefono (id_cliente,numero,tipo) VALUES (11,'9977-2441','Movil')
+
+12/07/2026 05:13:47.607 Statement result:
+1 Row Affected12/07/2026 05:13:47.610 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #105:
+	   1. INSERT INTO telefono (id_cliente,numero,tipo) VALUES (12,'9984-2572','Movil')
+
+12/07/2026 05:13:47.613 Statement result:
+1 Row Affected12/07/2026 05:13:47.615 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #106:
+	   1. INSERT INTO telefono (id_cliente,numero,tipo) VALUES (13,'9991-2703','Movil')
+
+12/07/2026 05:13:47.616 Statement result:
+1 Row Affected12/07/2026 05:13:47.617 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #107:
+	   1. INSERT INTO telefono (id_cliente,numero,tipo) VALUES (14,'9998-2834','Movil')
+
+12/07/2026 05:13:47.624 Statement result:
+1 Row Affected12/07/2026 05:13:47.625 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #108:
+	   1. INSERT INTO telefono (id_cliente,numero,tipo) VALUES (15,'91005-2965','Movil')
+
+12/07/2026 05:13:47.627 Statement result:
+1 Row Affected12/07/2026 05:13:47.628 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #109:
+	   1. INSERT INTO telefono (id_cliente,numero,tipo) VALUES (1,'2201-3077','Casa')
+
+12/07/2026 05:13:47.632 Statement result:
+1 Row Affected12/07/2026 05:13:47.633 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #110:
+	   1. INSERT INTO telefono (id_cliente,numero,tipo) VALUES (4,'2204-3308','Casa')
+
+12/07/2026 05:13:47.635 Statement result:
+1 Row Affected12/07/2026 05:13:47.637 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #111:
+	   1. INSERT INTO telefono (id_cliente,numero,tipo) VALUES (7,'2207-3539','Casa')
+
+12/07/2026 05:13:47.640 Statement result:
+1 Row Affected12/07/2026 05:13:47.641 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #112:
+	   1. INSERT INTO telefono (id_cliente,numero,tipo) VALUES (10,'2210-3770','Casa')
+
+12/07/2026 05:13:47.645 Statement result:
+1 Row Affected12/07/2026 05:13:47.646 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #113:
+	   1. INSERT INTO telefono (id_cliente,numero,tipo) VALUES (13,'2213-4001','Casa')
+
+12/07/2026 05:13:47.648 Statement result:
+1 Row Affected12/07/2026 05:13:47.649 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #114:
+	   1. INSERT INTO empleado (nombre,apellido,cargo,email) VALUES ('Andrea','Castillo','Agente de ventas','andrea.castillo@agencia.hn')
+
+12/07/2026 05:13:47.670 Statement result:
+1 Row Affected12/07/2026 05:13:47.672 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #115:
+	   1. INSERT INTO empleado (nombre,apellido,cargo,email) VALUES ('Roberto','Zelaya','Agente de ventas','roberto.zelaya@agencia.hn')
+
+12/07/2026 05:13:47.678 Statement result:
+1 Row Affected12/07/2026 05:13:47.678 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #116:
+	   1. INSERT INTO empleado (nombre,apellido,cargo,email) VALUES ('Karla','Moncada','Gerente','karla.moncada@agencia.hn')
+
+12/07/2026 05:13:47.680 Statement result:
+1 Row Affected12/07/2026 05:13:47.681 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #117:
+	   1. INSERT INTO empleado (nombre,apellido,cargo,email) VALUES ('Daniel','Funes','Agente de ventas','daniel.funes@agencia.hn')
+
+12/07/2026 05:13:47.685 Statement result:
+1 Row Affected12/07/2026 05:13:47.685 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #118:
+	   1. INSERT INTO empleado (nombre,apellido,cargo,email) VALUES ('Lucia','Banegas','Contadora','lucia.banegas@agencia.hn')
+
+12/07/2026 05:13:47.687 Statement result:
+1 Row Affected12/07/2026 05:13:47.688 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #119:
+	   1. INSERT INTO metodo_pago (nombre) VALUES ('Efectivo')
+
+12/07/2026 05:13:47.706 Statement result:
+1 Row Affected12/07/2026 05:13:47.708 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #120:
+	   1. INSERT INTO metodo_pago (nombre) VALUES ('Tarjeta de credito')
+
+12/07/2026 05:13:47.710 Statement result:
+1 Row Affected12/07/2026 05:13:47.711 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #121:
+	   1. INSERT INTO metodo_pago (nombre) VALUES ('Tarjeta de debito')
+
+12/07/2026 05:13:47.713 Statement result:
+1 Row Affected12/07/2026 05:13:47.714 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #122:
+	   1. INSERT INTO metodo_pago (nombre) VALUES ('Transferencia bancaria')
+
+12/07/2026 05:13:47.717 Statement result:
+1 Row Affected12/07/2026 05:13:47.718 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #123:
+	   1. INSERT INTO metodo_pago (nombre) VALUES ('Deposito bancario')
+
+12/07/2026 05:13:47.720 Statement result:
+1 Row Affected12/07/2026 05:13:47.721 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #124:
+	   1. INSERT INTO reserva (id_cliente,id_empleado,fecha_reserva,fecha_viaje,estado) VALUES (1,1,'2026-10-01','2027-01-15','Pagada')
+
+12/07/2026 05:13:47.836 Statement result:
+1 Row Affected12/07/2026 05:13:47.837 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #125:
+	   1. INSERT INTO reserva (id_cliente,id_empleado,fecha_reserva,fecha_viaje,estado) VALUES (2,2,'2026-10-05','2027-01-20','Pagada')
+
+12/07/2026 05:13:47.841 Statement result:
+1 Row Affected12/07/2026 05:13:47.843 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #126:
+	   1. INSERT INTO reserva (id_cliente,id_empleado,fecha_reserva,fecha_viaje,estado) VALUES (3,1,'2026-10-10','2027-02-05','Pendiente')
+
+12/07/2026 05:13:47.845 Statement result:
+1 Row Affected12/07/2026 05:13:47.846 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #127:
+	   1. INSERT INTO reserva (id_cliente,id_empleado,fecha_reserva,fecha_viaje,estado) VALUES (4,4,'2026-10-12','2027-02-14','Pagada')
+
+12/07/2026 05:13:47.849 Statement result:
+1 Row Affected12/07/2026 05:13:47.850 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #128:
+	   1. INSERT INTO reserva (id_cliente,id_empleado,fecha_reserva,fecha_viaje,estado) VALUES (5,2,'2026-10-15','2027-03-01','Cancelada')
+
+12/07/2026 05:13:47.853 Statement result:
+1 Row Affected12/07/2026 05:13:47.854 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #129:
+	   1. INSERT INTO reserva (id_cliente,id_empleado,fecha_reserva,fecha_viaje,estado) VALUES (6,1,'2026-10-20','2027-03-10','Pagada')
+
+12/07/2026 05:13:47.859 Statement result:
+1 Row Affected12/07/2026 05:13:47.859 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #130:
+	   1. INSERT INTO reserva (id_cliente,id_empleado,fecha_reserva,fecha_viaje,estado) VALUES (7,4,'2026-10-25','2027-03-22','Pendiente')
+
+12/07/2026 05:13:47.863 Statement result:
+1 Row Affected12/07/2026 05:13:47.865 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #131:
+	   1. INSERT INTO reserva (id_cliente,id_empleado,fecha_reserva,fecha_viaje,estado) VALUES (8,2,'2026-11-01','2027-04-02','Pagada')
+
+12/07/2026 05:13:47.867 Statement result:
+1 Row Affected12/07/2026 05:13:47.868 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #132:
+	   1. INSERT INTO reserva (id_cliente,id_empleado,fecha_reserva,fecha_viaje,estado) VALUES (9,1,'2026-11-03','2027-04-12','Pendiente')
+
+12/07/2026 05:13:47.870 Statement result:
+1 Row Affected12/07/2026 05:13:47.872 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #133:
+	   1. INSERT INTO reserva (id_cliente,id_empleado,fecha_reserva,fecha_viaje,estado) VALUES (10,4,'2026-11-08','2027-04-25','Pagada')
+
+12/07/2026 05:13:47.877 Statement result:
+1 Row Affected12/07/2026 05:13:47.879 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #134:
+	   1. INSERT INTO reserva (id_cliente,id_empleado,fecha_reserva,fecha_viaje,estado) VALUES (11,2,'2026-11-12','2027-05-05','Cancelada')
+
+12/07/2026 05:13:47.883 Statement result:
+1 Row Affected12/07/2026 05:13:47.883 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #135:
+	   1. INSERT INTO reserva (id_cliente,id_empleado,fecha_reserva,fecha_viaje,estado) VALUES (12,1,'2026-11-15','2027-05-18','Pagada')
+
+12/07/2026 05:13:47.887 Statement result:
+1 Row Affected12/07/2026 05:13:47.887 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #136:
+	   1. INSERT INTO reserva (id_cliente,id_empleado,fecha_reserva,fecha_viaje,estado) VALUES (13,4,'2026-11-20','2027-06-01','Pendiente')
+
+12/07/2026 05:13:47.891 Statement result:
+1 Row Affected12/07/2026 05:13:47.893 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #137:
+	   1. INSERT INTO reserva (id_cliente,id_empleado,fecha_reserva,fecha_viaje,estado) VALUES (14,2,'2026-11-25','2027-06-15','Pagada')
+
+12/07/2026 05:13:47.897 Statement result:
+1 Row Affected12/07/2026 05:13:47.897 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #138:
+	   1. INSERT INTO reserva (id_cliente,id_empleado,fecha_reserva,fecha_viaje,estado) VALUES (15,1,'2026-11-30','2027-07-01','Pendiente')
+
+12/07/2026 05:13:47.900 Statement result:
+1 Row Affected12/07/2026 05:13:47.902 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #139:
+	   1. INSERT INTO detalle_reserva (id_reserva,id_paquete,cantidad,precio_unitario) VALUES (1,1,2,650.0)
+
+12/07/2026 05:13:47.954 Statement result:
+1 Row Affected12/07/2026 05:13:47.955 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #140:
+	   1. INSERT INTO detalle_reserva (id_reserva,id_paquete,cantidad,precio_unitario) VALUES (2,2,1,320.0)
+
+12/07/2026 05:13:47.959 Statement result:
+1 Row Affected12/07/2026 05:13:47.962 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #141:
+	   1. INSERT INTO detalle_reserva (id_reserva,id_paquete,cantidad,precio_unitario) VALUES (2,3,1,380.0)
+
+12/07/2026 05:13:47.965 Statement result:
+1 Row Affected12/07/2026 05:13:47.966 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #142:
+	   1. INSERT INTO detalle_reserva (id_reserva,id_paquete,cantidad,precio_unitario) VALUES (3,6,2,540.0)
+
+12/07/2026 05:13:47.970 Statement result:
+1 Row Affected12/07/2026 05:13:47.974 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #143:
+	   1. INSERT INTO detalle_reserva (id_reserva,id_paquete,cantidad,precio_unitario) VALUES (4,9,2,980.0)
+
+12/07/2026 05:13:47.976 Statement result:
+1 Row Affected12/07/2026 05:13:47.977 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #144:
+	   1. INSERT INTO detalle_reserva (id_reserva,id_paquete,cantidad,precio_unitario) VALUES (5,13,2,1450.0)
+
+12/07/2026 05:13:47.984 Statement result:
+1 Row Affected12/07/2026 05:13:47.984 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #145:
+	   1. INSERT INTO detalle_reserva (id_reserva,id_paquete,cantidad,precio_unitario) VALUES (6,4,3,290.0)
+
+12/07/2026 05:13:47.986 Statement result:
+1 Row Affected12/07/2026 05:13:47.987 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #146:
+	   1. INSERT INTO detalle_reserva (id_reserva,id_paquete,cantidad,precio_unitario) VALUES (7,7,2,610.0)
+
+12/07/2026 05:13:47.991 Statement result:
+1 Row Affected12/07/2026 05:13:47.991 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #147:
+	   1. INSERT INTO detalle_reserva (id_reserva,id_paquete,cantidad,precio_unitario) VALUES (7,8,2,260.0)
+
+12/07/2026 05:13:47.995 Statement result:
+1 Row Affected12/07/2026 05:13:47.996 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #148:
+	   1. INSERT INTO detalle_reserva (id_reserva,id_paquete,cantidad,precio_unitario) VALUES (8,10,1,1100.0)
+
+12/07/2026 05:13:47.998 Statement result:
+1 Row Affected12/07/2026 05:13:47.999 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #149:
+	   1. INSERT INTO detalle_reserva (id_reserva,id_paquete,cantidad,precio_unitario) VALUES (9,11,2,870.0)
+
+12/07/2026 05:13:48.003 Statement result:
+1 Row Affected12/07/2026 05:13:48.003 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #150:
+	   1. INSERT INTO detalle_reserva (id_reserva,id_paquete,cantidad,precio_unitario) VALUES (10,5,2,420.0)
+
+12/07/2026 05:13:48.007 Statement result:
+1 Row Affected12/07/2026 05:13:48.007 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #151:
+	   1. INSERT INTO detalle_reserva (id_reserva,id_paquete,cantidad,precio_unitario) VALUES (11,12,2,720.0)
+
+12/07/2026 05:13:48.010 Statement result:
+1 Row Affected12/07/2026 05:13:48.011 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #152:
+	   1. INSERT INTO detalle_reserva (id_reserva,id_paquete,cantidad,precio_unitario) VALUES (12,14,2,480.0)
+
+12/07/2026 05:13:48.015 Statement result:
+1 Row Affected12/07/2026 05:13:48.016 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #153:
+	   1. INSERT INTO detalle_reserva (id_reserva,id_paquete,cantidad,precio_unitario) VALUES (13,1,1,650.0)
+
+12/07/2026 05:13:48.018 Statement result:
+1 Row Affected12/07/2026 05:13:48.019 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #154:
+	   1. INSERT INTO detalle_reserva (id_reserva,id_paquete,cantidad,precio_unitario) VALUES (13,5,1,420.0)
+
+12/07/2026 05:13:48.024 Statement result:
+1 Row Affected12/07/2026 05:13:48.025 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #155:
+	   1. INSERT INTO detalle_reserva (id_reserva,id_paquete,cantidad,precio_unitario) VALUES (14,2,4,320.0)
+
+12/07/2026 05:13:48.028 Statement result:
+1 Row Affected12/07/2026 05:13:48.029 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #156:
+	   1. INSERT INTO detalle_reserva (id_reserva,id_paquete,cantidad,precio_unitario) VALUES (15,6,1,540.0)
+
+12/07/2026 05:13:48.032 Statement result:
+1 Row Affected12/07/2026 05:13:48.035 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #157:
+	   1. INSERT INTO pago (id_reserva,id_metodo_pago,monto,fecha_pago) VALUES (1,2,650.0,'2026-10-01')
+
+12/07/2026 05:13:48.070 Statement result:
+1 Row Affected12/07/2026 05:13:48.071 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #158:
+	   1. INSERT INTO pago (id_reserva,id_metodo_pago,monto,fecha_pago) VALUES (1,4,650.0,'2026-10-01')
+
+12/07/2026 05:13:48.076 Statement result:
+1 Row Affected12/07/2026 05:13:48.076 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #159:
+	   1. INSERT INTO pago (id_reserva,id_metodo_pago,monto,fecha_pago) VALUES (2,3,700.0,'2026-10-05')
+
+12/07/2026 05:13:48.079 Statement result:
+1 Row Affected12/07/2026 05:13:48.081 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #160:
+	   1. INSERT INTO pago (id_reserva,id_metodo_pago,monto,fecha_pago) VALUES (3,1,324.0,'2026-10-10')
+
+12/07/2026 05:13:48.083 Statement result:
+1 Row Affected12/07/2026 05:13:48.083 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #161:
+	   1. INSERT INTO pago (id_reserva,id_metodo_pago,monto,fecha_pago) VALUES (4,4,980.0,'2026-10-12')
+
+12/07/2026 05:13:48.086 Statement result:
+1 Row Affected12/07/2026 05:13:48.089 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #162:
+	   1. INSERT INTO pago (id_reserva,id_metodo_pago,monto,fecha_pago) VALUES (4,4,980.0,'2026-10-12')
+
+12/07/2026 05:13:48.091 Statement result:
+1 Row Affected12/07/2026 05:13:48.092 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #163:
+	   1. INSERT INTO pago (id_reserva,id_metodo_pago,monto,fecha_pago) VALUES (6,1,870.0,'2026-10-20')
+
+12/07/2026 05:13:48.094 Statement result:
+1 Row Affected12/07/2026 05:13:48.095 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #164:
+	   1. INSERT INTO pago (id_reserva,id_metodo_pago,monto,fecha_pago) VALUES (7,1,522.0,'2026-10-25')
+
+12/07/2026 05:13:48.099 Statement result:
+1 Row Affected12/07/2026 05:13:48.100 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #165:
+	   1. INSERT INTO pago (id_reserva,id_metodo_pago,monto,fecha_pago) VALUES (8,2,550.0,'2026-11-01')
+
+12/07/2026 05:13:48.102 Statement result:
+1 Row Affected12/07/2026 05:13:48.103 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #166:
+	   1. INSERT INTO pago (id_reserva,id_metodo_pago,monto,fecha_pago) VALUES (8,4,550.0,'2026-11-01')
+
+12/07/2026 05:13:48.109 Statement result:
+1 Row Affected12/07/2026 05:13:48.110 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #167:
+	   1. INSERT INTO pago (id_reserva,id_metodo_pago,monto,fecha_pago) VALUES (9,1,522.0,'2026-11-03')
+
+12/07/2026 05:13:48.113 Statement result:
+1 Row Affected12/07/2026 05:13:48.114 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #168:
+	   1. INSERT INTO pago (id_reserva,id_metodo_pago,monto,fecha_pago) VALUES (10,5,840.0,'2026-11-08')
+
+12/07/2026 05:13:48.119 Statement result:
+1 Row Affected12/07/2026 05:13:48.120 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #169:
+	   1. INSERT INTO pago (id_reserva,id_metodo_pago,monto,fecha_pago) VALUES (12,3,480.0,'2026-11-15')
+
+12/07/2026 05:13:48.124 Statement result:
+1 Row Affected12/07/2026 05:13:48.125 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #170:
+	   1. INSERT INTO pago (id_reserva,id_metodo_pago,monto,fecha_pago) VALUES (12,4,480.0,'2026-11-15')
+
+12/07/2026 05:13:48.128 Statement result:
+1 Row Affected12/07/2026 05:13:48.130 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #171:
+	   1. INSERT INTO pago (id_reserva,id_metodo_pago,monto,fecha_pago) VALUES (13,1,321.0,'2026-11-20')
+
+12/07/2026 05:13:48.133 Statement result:
+1 Row Affected12/07/2026 05:13:48.136 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #172:
+	   1. INSERT INTO pago (id_reserva,id_metodo_pago,monto,fecha_pago) VALUES (14,4,640.0,'2026-11-25')
+
+12/07/2026 05:13:48.140 Statement result:
+1 Row Affected12/07/2026 05:13:48.142 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #173:
+	   1. INSERT INTO pago (id_reserva,id_metodo_pago,monto,fecha_pago) VALUES (14,4,640.0,'2026-11-25')
+
+12/07/2026 05:13:48.144 Statement result:
+1 Row Affected12/07/2026 05:13:48.146 Statement source:
+
+
+-------------------------------------------------------------------------------
+-- Statement batch #174:
+	   1. INSERT INTO pago (id_reserva,id_metodo_pago,monto,fecha_pago) VALUES (15,1,162.0,'2026-11-30')
+
+12/07/2026 05:13:48.148 Statement result:
+1 Row Affected
+
+
+Statements
+.................compiled: 174
+.....with errors reported: 0
+...with warnings reported: 0
+
+12/07/2026 05:13:48.153 Log stopped
+12/07/2026 05:13:48.153 ------------------------------------------

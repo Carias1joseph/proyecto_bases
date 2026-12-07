@@ -1,0 +1,27 @@
+XSQL Log, created 12/06/2026 22:36:41 by process 75062 in namespace USER
+	Version: IRIS for UNIX (Ubuntu Server 24.04 LTS for x86-64) 2026.3 (Build 212U) Tue Oct 20 2026 10:41:13 EDT
+	   User: _SYSTEM
+
+
+-- This file contains text not handled by the InterSystems IRIS SQL script
+-- import utility for the script file:
+--	/home/josephcarias/proyecto-iris/tablas/script-tablas3.sql
+-- Note, this file may contain line comments for statements that were imported.
+----------------------------------
+
+
+12/07/2026 04:37:03.180 Log stopped
+12/07/2026 04:37:03.180 ------------------------------------------
+
+
+12/07/2026 05:13:33.886 Log restarted
+
+-- This file contains text not handled by the InterSystems IRIS SQL script
+-- import utility for the script file:
+--	/home/josephcarias/proyecto-iris/tablas/script-tablas3.sql
+-- Note, this file may contain line comments for statements that were imported.
+----------------------------------
+
+
+12/07/2026 05:13:48.153 Log stopped
+12/07/2026 05:13:48.153 ------------------------------------------
